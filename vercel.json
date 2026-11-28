@@ -9,6 +9,10 @@
       "destination": "/prosper_coaching_5.html"
     },
     {
+      "source": "/diagnostic",
+      "destination": "/diagnostic.html"
+    },
+    {
       "source": "/career-coaching",
       "destination": "/legacy_ascend_career_coaching_final.html"
     }
