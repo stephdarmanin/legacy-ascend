@@ -286,10 +286,8 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
     <div class="card done-card fadein">
       <hr class="rule" style="margin:0 auto 22px">
       <h2>Thank you</h2>
-      <p>Thank you for submitting these details. Your executive performance coach will be in touch soon to review your results with you.</p>
-      <a class="btn" id="booking-btn" href="#">Book a 15 minute call</a>
-      <p class="fine" style="margin-top:22px">Questions about your diagnostic? Book a call or email <a href="mailto:hello@stephdarmanin.com" style="color:var(--gold)">hello@stephdarmanin.com</a>.</p>
-    </div>
+      <p>Thank you for completing the Legacy Ascend diagnostic. Your coach will be in touch with you soon to discuss the results on your next call.</p>
+      </div>
   </div>
 </section>
 </main>
@@ -321,7 +319,6 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
        When the page is opened as a local file, nothing is sent and a red preview ribbon shows. */
     FORM_ENDPOINT: "/api/diagnostic",
     /* Calendly (or similar) link for the 15 minute call button on the thank-you screen. Placeholder until set. */
-    BOOKING_URL: ""
   };
   var PREVIEW = (location.protocol === "file:");
 
@@ -596,7 +593,6 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
 
   function showDone(){
     show("#done");
-    if (CONFIG.BOOKING_URL) { var b = $("#booking-btn"); b.href = CONFIG.BOOKING_URL; }
   }
 })();
 </script>
