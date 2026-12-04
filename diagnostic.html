@@ -149,6 +149,9 @@ input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(20
 .opt:hover{border-color:var(--gold);background:rgba(201,168,76,.12)}
 .opt:focus-visible,.help:focus-visible,.linkbtn:focus-visible,.btn:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px}
 .opt.selected{background:var(--gold);border-color:var(--gold);color:#0B1F24;font-weight:600}
+.opts.scale{grid-template-columns:repeat(9,1fr);gap:6px}
+.opts.scale .opt{min-height:60px;padding:0;font-family:var(--serif);font-size:24px;font-weight:500}
+.scale-ends{display:flex;justify-content:space-between;gap:16px;margin:10px 2px 0;font-size:12px;letter-spacing:.06em;color:var(--muted)}
 .opts.choice{grid-template-columns:1fr}
 .opts.choice .opt{text-align:left;padding:16px 18px;min-height:0;font-size:15px;line-height:1.4}
 .qside{padding-top:6px}
@@ -199,6 +202,9 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
   .grid2{grid-template-columns:1fr;gap:0}
   .qgrid,.closing-item .qgrid{grid-template-columns:1fr;gap:18px}
   .opts{grid-template-columns:1fr}
+  .opts.scale{grid-template-columns:repeat(9,1fr);gap:4px}
+  .opts.scale .opt{min-height:48px;font-size:18px}
+  .scale-ends{font-size:11px}
   .opt,.closing-item .opt{min-height:54px;font-size:15px;padding:14px}
   .qside{order:2}
   .foot-line .div{display:none}
@@ -227,8 +233,8 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
       <a class="btn" href="#details">Begin the diagnostic</a>
       <ul class="stats" aria-label="Diagnostic overview">
         <li><b>7</b>Archetypes</li>
-        <li><b>55</b>Questions</li>
-        <li><b>15</b>Minutes</li>
+        <li><b>73</b>Questions</li>
+        <li><b>12</b>Minutes</li>
       </ul>
     </div>
   </section>
@@ -322,9 +328,12 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
   };
   var PREVIEW = (location.protocol === "file:");
 
+  var FLOW = buildFlow();
+  var CHOICE = {}; CHOICES.forEach(function(c){ CHOICE[c.key] = c; });
+  var initC = {}, initCR = {}; CHOICES.forEach(function(c){ initC[c.key] = 0; initCR[c.key] = false; });
   var state = { details:null, answers:new Array(TOTAL).fill(0), reworded:new Array(TOTAL).fill(false),
-                closing:{ readiness:0, growth:0 }, choices:{ riskstance:0, driver:0, firstmove:0, easeoff:0 }, choiceReworded:{ riskstance:false, driver:false, firstmove:false, easeoff:false }, view:"q", closingReworded:{ readiness:false, growth:false },
-                goal:"", idx:0, seen:{}, startedAt:0, advancing:false };
+                closing:{ readiness:0, growth:0 }, choices:initC, choiceReworded:initCR, view:"q", closingReworded:{ readiness:false, growth:false },
+                goal:"", pos:0, seen:{}, startedAt:0, advancing:false };
 
   var $ = function(s){ return document.querySelector(s); };
   var stage = $("#stage");
@@ -357,7 +366,7 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
     state.details = { first:first, last:last, email:email, phone:f.phone.value.trim(), city:f.city.value.trim() };
     state.startedAt = Date.now();
     show("#quiz");
-    showSectionIntro(0);
+    render(0);
   });
 
   /* ---------- progress ---------- */
@@ -373,13 +382,16 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
     var qid = "q-" + o.id;
     var qtext = h("p", { "class":"qtext", id:qid, tabindex:"-1" }, o.reworded ? o.alt : o.text);
     var note = h("p", { "class":"qnote", "aria-live":"polite" }, o.reworded ? "Here is another way to put it." : "");
-    var group = h("div", { "class":"opts" + (o.options ? " choice" : ""), role:"radiogroup", "aria-labelledby":qid });
+    var group = h("div", { "class":"opts" + (o.options ? " choice" : " scale"), role:"radiogroup", "aria-labelledby":qid });
     var side = h("div", { "class":"qside" });
     var buttons = [];
 
-    (o.options || SCALE).forEach(function(label, i){
+    var labels = o.options || [1,2,3,4,5,6,7,8,9].map(String);
+    labels.forEach(function(label, i){
       var v = i + 1, on = (o.value === v);
-      var b = h("button", { type:"button", "class":"opt" + (on ? " selected" : ""), role:"radio", "aria-checked":String(on), "data-v":String(v) }, label);
+      var attrs = { type:"button", "class":"opt" + (on ? " selected" : ""), role:"radio", "aria-checked":String(on), "data-v":String(v) };
+      if (!o.options) attrs["aria-label"] = v + " of " + SCALE_MAX + (v === 1 ? ", " + SCALE_ENDS[0] : v === SCALE_MAX ? ", " + SCALE_ENDS[1] : "");
+      var b = h("button", attrs, label);
       b.addEventListener("click", function(){
         buttons.forEach(function(x){ x.classList.remove("selected"); x.setAttribute("aria-checked","false"); });
         b.classList.add("selected"); b.setAttribute("aria-checked","true");
@@ -409,43 +421,58 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
     }
     renderSide(o.reworded);
 
-    var main = h("div", { "class":"qmain" }, [qtext, note, group]);
+    var kids = [qtext, note, group];
+    if (!o.options) kids.push(h("div", { "class":"scale-ends", "aria-hidden":"true" }, [h("span", {}, "1  " + SCALE_ENDS[0]), h("span", {}, SCALE_MAX + "  " + SCALE_ENDS[1])]));
+    var main = h("div", { "class":"qmain" }, kids);
     var grid = h("div", { "class":"qgrid" }, [main, side]);
     grid.qtext = qtext; grid.buttons = buttons;
     return grid;
   }
 
-  /* step number (1 based) of statement i, counting the reflection questions shown before it */
-  function stepOf(i){ return i + 1 + CHOICES.filter(function(c){ return c.after <= i; }).length; }
-  function choiceAt(n){ return CHOICES.filter(function(c){ return c.after === n; })[0]; }
+  /* ---------- flow: one ordered list of steps (sections, statements, reflections, closing) ---------- */
+  function stepNum(pos){ var n = 0; for (var k = 0; k <= pos; k++) if (FLOW[k].t === "q" || FLOW[k].t === "c") n++; return n; }
+  function render(pos){
+    state.pos = pos; state.advancing = false;
+    var st = FLOW[pos];
+    if (st.t === "intro") showSectionIntro(st.s);
+    else if (st.t === "q") showQuestion(st.i);
+    else if (st.t === "c") showChoice(CHOICE[st.key]);
+    else showClosing();
+  }
+  function goNext(){ render(state.pos + 1); }
+  function goBack(){
+    var p = state.pos - 1;
+    if (p > 0 && FLOW[p].t === "intro") p--;
+    render(Math.max(0, p));
+  }
 
   /* ---------- section interstitial ---------- */
   function showSectionIntro(s){
     state.seen[s] = true;
     clear(stage);
-    setProgress(stepOf(s * PER_SECTION) - 1, SECTIONS[s].title, "");
+    setProgress(stepNum(state.pos) , SECTIONS[s].title, "");
     var kids = [
       h("div", { "class":"num" }, "Section " + (s + 1) + " of " + SECTIONS.length),
       h("h2", {}, SECTIONS[s].title),
       h("p", {}, SECTIONS[s].intro)
     ];
     if (s === 0) {
-      kids.push(h("p", { "class":"how" }, "Choose the option that fits you best. If a statement is unclear, tap \"I don't understand this question\" to see it worded another way. You can do this once per statement."));
+      kids.push(h("p", { "class":"how" }, "Rate each statement from 1 to 9, where 1 is strongly disagree and 9 is strongly agree. Use the full range. If a statement is unclear, tap \"I don't understand this question\" to see it worded another way. You can do this once per statement."));
     }
     var go = h("button", { type:"button", "class":"btn" }, s === 0 ? "Begin" : "Continue");
-    go.addEventListener("click", function(){ showQuestion(s * PER_SECTION); });
+    go.addEventListener("click", goNext);
     kids.push(go);
     stage.appendChild(h("div", { "class":"sec-intro fadein" }, kids));
     go.focus({ preventScroll:true });
   }
 
-  /* ---------- one question ---------- */
+  /* ---------- one statement ---------- */
   function showQuestion(i){
-    state.idx = i; state.advancing = false;
     var s = Math.floor(i / PER_SECTION), q = QUESTIONS[i];
     clear(stage);
     state.view = "q";
-    setProgress(stepOf(i) - 1, SECTIONS[s].title, "Question " + stepOf(i) + " of " + TOTAL_STEPS);
+    var n = stepNum(state.pos);
+    setProgress(n - 1, SECTIONS[s].title, "Question " + n + " of " + TOTAL_STEPS);
 
     var grid = buildStatement({
       id:String(i), text:q[1], alt:q[2], value:state.answers[i], reworded:state.reworded[i],
@@ -453,14 +480,15 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
         state.answers[i] = v;
         if (state.advancing) return;
         state.advancing = true;
-        setTimeout(function(){ if (state.idx === i) goNext(); }, 380);
+        var at = state.pos;
+        setTimeout(function(){ if (state.pos === at && state.view === "q") goNext(); }, 380);
       },
       onReword:function(){ state.reworded[i] = true; }
     });
 
     var back = h("button", { type:"button", "class":"linkbtn" }, "Back");
     back.addEventListener("click", goBack);
-    var skipHint = h("span", { "class":"qmeta kbd-tip", style:"margin:0" }, "Tip: press 1 to 5 on your keyboard");
+    var skipHint = h("span", { "class":"qmeta kbd-tip", style:"margin:0" }, "Tip: press 1 to 9 on your keyboard");
 
     stage.appendChild(h("div", { "class":"fadein" }, [
       h("p", { "class":"qmeta" }, SECTIONS[s].title),
@@ -470,38 +498,25 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
     grid.qtext.focus({ preventScroll:true });
   }
 
-  function goNext(){
-    var n = state.idx + 1;
-    var c = choiceAt(n);
-    if (c) { showChoice(c); return; }
-    if (n >= TOTAL) { showClosing(); return; }
-    var s = Math.floor(n / PER_SECTION);
-    if (n % PER_SECTION === 0 && !state.seen[s]) showSectionIntro(s); else showQuestion(n);
-  }
-  function goBack(){
-    if (state.idx === 0) { showSectionIntro(0); return; }
-    var c = choiceAt(state.idx);
-    if (c) showChoice(c); else showQuestion(state.idx - 1);
-  }
-
-  /* ---------- reflection question (multiple choice, not scored) ---------- */
+  /* ---------- multiple choice reflection or pressure point question (not scored for archetype) ---------- */
   function showChoice(c){
-    state.idx = c.after - 1; state.view = "c"; state.advancing = false;
-    var step = c.after + CHOICES.indexOf(c) + 1;
+    state.view = "c";
     clear(stage);
-    setProgress(step - 1, c.label, "Question " + step + " of " + TOTAL_STEPS);
+    var n = stepNum(state.pos);
+    setProgress(n - 1, c.label, "Question " + n + " of " + TOTAL_STEPS);
     var grid = buildStatement({
       id:"ch-" + c.key, text:c.text, alt:c.alt, options:c.options, value:state.choices[c.key], reworded:state.choiceReworded[c.key],
       onSelect:function(v){
         state.choices[c.key] = v;
         if (state.advancing) return;
         state.advancing = true;
-        setTimeout(function(){ if (state.view === "c" && state.idx === c.after - 1) afterChoice(c); }, 380);
+        var at = state.pos;
+        setTimeout(function(){ if (state.pos === at && state.view === "c") goNext(); }, 380);
       },
       onReword:function(){ state.choiceReworded[c.key] = true; }
     });
     var back = h("button", { type:"button", "class":"linkbtn" }, "Back");
-    back.addEventListener("click", function(){ showQuestion(c.after - 1); });
+    back.addEventListener("click", goBack);
     var skipHint = h("span", { "class":"qmeta kbd-tip", style:"margin:0" }, "Tip: press 1 to 5 on your keyboard");
     stage.appendChild(h("div", { "class":"fadein" }, [
       h("p", { "class":"qmeta" }, c.label),
@@ -510,20 +525,16 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
     ]));
     grid.qtext.focus({ preventScroll:true });
   }
-  function afterChoice(c){
-    var n = c.after;
-    if (n >= TOTAL) { showClosing(); return; }
-    var s = Math.floor(n / PER_SECTION);
-    if (!state.seen[s]) showSectionIntro(s); else showQuestion(n);
-  }
 
   document.addEventListener("keydown", function(e){
     if ($("#quiz").style.display !== "block") return;
     var t = e.target && e.target.tagName;
     if (t === "TEXTAREA" || t === "INPUT") return;
-    if (/^[1-5]$/.test(e.key)) {
+    if (/^[1-9]$/.test(e.key)) {
+      var all = stage.querySelectorAll(".opt");
+      if (Number(e.key) > all.length) return;
       var btn = stage.querySelector('.opt[data-v="' + e.key + '"]');
-      if (btn && stage.querySelectorAll(".opt").length === 5) btn.click();
+      if (btn && (all.length === 9 || all.length === 5)) btn.click();
     }
   });
 
@@ -531,6 +542,7 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
   function showClosing(){
     clear(stage);
     setProgress(TOTAL_STEPS, "Almost done", "Last two questions");
+    state.view = "closing";
     var items = CLOSING.map(function(c){
       var grid = buildStatement({
         id:"c-" + c.key, text:c.text, alt:c.alt, value:state.closing[c.key], reworded:state.closingReworded[c.key],
@@ -547,7 +559,7 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
     var err = h("p", { "class":"err", role:"alert" });
     var submit = h("button", { type:"button", "class":"btn" }, "Submit my answers");
     var back = h("button", { type:"button", "class":"linkbtn" }, "Back");
-    back.addEventListener("click", function(){ state.idx = TOTAL - 1; var c = choiceAt(TOTAL); if (c) showChoice(c); else showQuestion(TOTAL - 1); });
+    back.addEventListener("click", goBack);
 
     submit.addEventListener("click", function(){
       if (!state.closing.readiness || !state.closing.growth) { err.textContent = "Please answer both statements before submitting."; return; }

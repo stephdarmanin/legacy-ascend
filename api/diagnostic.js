@@ -11,6 +11,8 @@
 "use strict";
 const E = require("../js/diagnostic-engine.js");
 const { buildReportHtml, buildEmailHtml, buildEmailText } = require("./_report.js");
+const { buildClientHtml } = require("./_client.js");
+const { buildCsv } = require("./_csv.js");
 
 const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -24,7 +26,7 @@ function validate(b) {
     minutes: int(b.minutes, 0, 600) ? b.minutes : 1,
   };
   if (!p.first || !p.last || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) return null;
-  if (!Array.isArray(b.answers) || b.answers.length !== E.QUESTIONS.length || !b.answers.every((v) => int(v, 1, 5))) return null;
+  if (!Array.isArray(b.answers) || b.answers.length !== E.QUESTIONS.length || !b.answers.every((v) => int(v, 1, E.SCALE_MAX))) return null;
   p.answers = b.answers;
   p.reworded = Array.isArray(b.reworded) && b.reworded.length === E.QUESTIONS.length ? b.reworded.map(Boolean) : E.QUESTIONS.map(() => false);
   p.choices = {}; p.choiceReworded = {};
@@ -34,7 +36,7 @@ function validate(b) {
     p.choices[c.key] = v; p.choiceReworded[c.key] = !!(b.choiceReworded && b.choiceReworded[c.key]);
   }
   const cl = b.closing || {};
-  if (!int(cl.readiness, 1, 5) || !int(cl.growth, 1, 5)) return null;
+  if (!int(cl.readiness, 1, E.SCALE_MAX) || !int(cl.growth, 1, E.SCALE_MAX)) return null;
   p.closing = { readiness: cl.readiness, growth: cl.growth };
   return p;
 }
@@ -52,7 +54,7 @@ module.exports = async function handler(req, res) {
   if (!key) { console.error("RESEND_API_KEY is not set"); return res.status(500).json({ ok: false, error: "Email is not configured" }); }
 
   const fullName = p.first + " " + p.last;
-  const fileName = "Archetype-Diagnostic-" + fullName.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".html";
+  const base = fullName.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "Participant";
   let payload;
   try {
     payload = {
@@ -62,7 +64,11 @@ module.exports = async function handler(req, res) {
       subject: "Archetype Diagnostic - " + fullName,
       html: buildEmailHtml(p),
       text: buildEmailText(p),
-      attachments: [{ filename: fileName, content: Buffer.from(buildReportHtml(p), "utf8").toString("base64") }],
+      attachments: [
+        { filename: "Coach-Report-" + base + ".html", content: Buffer.from(buildReportHtml(p), "utf8").toString("base64") },
+        { filename: "Client-Report-" + base + ".html", content: Buffer.from(buildClientHtml(p), "utf8").toString("base64") },
+        { filename: "Diagnostic-Data-" + base + ".csv", content: Buffer.from(buildCsv(p), "utf8").toString("base64") },
+      ],
     };
   } catch (e) { console.error("Report build failed", e); return res.status(500).json({ ok: false, error: "Could not build report" }); }
 

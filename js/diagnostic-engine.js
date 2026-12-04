@@ -2,8 +2,9 @@
    Loaded by diagnostic.html in the browser and required by api/diagnostic.js on the server,
    so the questions, scoring and stall patterns have one source of truth. */
 /*
-  Seven archetypes, 7 statements each, 49 statements in 7 sections of 7, plus 2 reflection questions.
-  Every statement belongs to one section and one archetype. Each section has one statement per archetype.
+  Seven archetypes. 56 archetype statements in 7 sections of 8 (every archetype appears 8 times: 7 straight, 1 reverse scored),
+  plus 8 Trust and integrity statements (reported separately, not part of the archetype score),
+  9 multiple choice questions (4 reflections, 5 pressure points) and 2 closing statements. All statements use a 1 to 9 scale.
   Change a name, statement or stall pattern here and everything updates.
 */
 var ARCHETYPES = [
@@ -30,14 +31,18 @@ var SECTIONS = [
   { title:"Where your patterns started", intro:"The habits behind your day-to-day choices often took shape early. These statements look at what shaped yours. There are no right or wrong answers." },
   { title:"Where you get stuck", intro:"The patterns that slow progress, even when you are performing well." },
   { title:"How you perform at your best", intro:"What gives you energy, and the conditions where you do your best work." },
-  { title:"Belonging and purpose", intro:"How connected you feel to your work, your people and what you are building." }
+  { title:"Belonging and purpose", intro:"How connected you feel to your work, your people and what you are building." },
+  { title:"Trust and integrity", intro:"How you handle honesty, reliability and trust, in yourself and with others. These statements are not scored. They open a conversation, and candid answers are the useful ones." },
+  { title:"Your current pressure points", intro:"Five short questions about what is placing the most strain on you right now. Choose the option closest to your situation." }
 ];
 
-var SCALE = ["Strongly disagree","Disagree","Neutral","Agree","Strongly agree"];
+var SCALE_MAX = 9;
+var SCALE_ENDS = ["Strongly disagree","Strongly agree"];
+function scaleLabel(v){ return v + " of " + SCALE_MAX; }
 
 /* [archetype index, statement, reworded statement]
    0 catalyst, 1 maestro, 2 sensei, 3 visionary, 4 architect, 5 grandmaster, 6 anchor */
-var QUESTIONS = [
+var BASE = [
   /* Section 1: How you decide */
   [0,"I make decisions quickly and adjust once I am moving.",
      "I decide fast and correct course along the way."],
@@ -145,6 +150,56 @@ var QUESTIONS = [
      "I feel at my best when my work is heading towards a larger picture than the daily list."]
 ];
 
+/* One reverse scored statement per section, one per archetype. Agreeing lowers that archetype's score.
+   [archetype index, statement, reworded statement] */
+var EXTRA = [
+  [0,"I hold off on a decision until I am confident I have looked at it from every angle.",
+     "I wait to decide until I have examined it from all sides."],
+  [1,"I prefer to say things the same way whoever I am speaking to.",
+     "I keep my message and manner consistent whatever the audience."],
+  [2,"Under pressure, my own priorities come ahead of the needs of the people around me.",
+     "When the stakes rise, I look after my own agenda before other people's."],
+  [3,"Early on, I learned to stay with what was familiar rather than imagine alternatives.",
+     "From early in life, I was encouraged to stick with the known option instead of exploring new ones."],
+  [4,"I rarely hold up a decision while I wait for more information.",
+     "I seldom pause a decision to gather further data."],
+  [5,"I perform best when I am open about my reasoning and my intentions.",
+     "I do my best work when I make my thinking and aims plain to others."],
+  [6,"I feel most energised when my routines and responsibilities are changing.",
+     "I get the most energy from periods when my regular commitments are shifting."]
+];
+
+/* Eight Trust and integrity statements. Not part of the archetype score. [null, statement, reworded, theme] */
+var TRUST = [
+  [-1,"I will soften a message to protect someone's feelings, even when that makes it less precise.",
+      "I am willing to blunt a message to spare someone's feelings, even if accuracy suffers.","honesty"],
+  [-1,"In some situations, a small untruth is the right call to protect another person.",
+      "There are times when a minor untruth is the better choice for someone else's sake.","honesty"],
+  [-1,"I follow through on small commitments as reliably as I do on large ones.",
+      "I keep my minor commitments with the same discipline as my major ones.","reliability"],
+  [-1,"I trust my own judgment when the stakes are high and the answer is unclear.",
+      "I back my own judgment on important decisions, even without a clear answer.","selftrust"],
+  [-1,"I extend trust to new colleagues before they have proven themselves.",
+      "I give new people my trust up front, ahead of any track record.","trusting"],
+  [-1,"People who work closely with me would say I do what I say I will do.",
+      "Those who work most closely with me would say I deliver on what I promise.","trusted"],
+  [-1,"In a difficult conversation, I can name what I am feeling while I am still in it.",
+      "During a hard conversation, I can identify my own emotions as they happen.","eq"],
+  [-1,"I notice when my mood is shaping the way I treat the people around me.",
+      "I am aware of when my emotional state is affecting how I deal with others.","eq"]
+];
+
+/* Final ordered statement list: for each archetype section, the 7 base statements then that section's reverse item,
+   then the 8 Trust statements. Tuple: [archetype index (-1 for trust), text, reworded, reverse scored (true or false), theme] */
+var QUESTIONS = [];
+(function(){
+  for (var s = 0; s < 7; s++) {
+    for (var k = 0; k < 7; k++) { var b = BASE[s * 7 + k]; QUESTIONS.push([b[0], b[1], b[2], false, ""]); }
+    var e = EXTRA[s]; QUESTIONS.push([e[0], e[1], e[2], true, ""]);
+  }
+  TRUST.forEach(function(t){ QUESTIONS.push([-1, t[1], t[2], false, t[3]]); });
+})();
+
 /* Two closing statements. Not scored for archetype. Used as qualification signals. */
 var CLOSING = [
   { key:"readiness", text:"I am ready to take focused action on my goals in the next 90 days.",
@@ -158,7 +213,7 @@ var CLOSING = [
 var CHOICES = [
  {
   "key": "riskstance",
-  "after": 7,
+  "afterSection": 0,
   "label": "A moment to reflect",
   "text": "A high-stakes opportunity comes up and the outcome is uncertain. What do you usually do?",
   "alt": "An opportunity with a big upside and an uncertain result lands in front of you. How do you usually respond?",
@@ -172,7 +227,7 @@ var CHOICES = [
  },
  {
   "key": "driver",
-  "after": 21,
+  "afterSection": 2,
   "label": "A moment to reflect",
   "text": "Looking back over your career, what has driven your biggest decisions most?",
   "alt": "Over the years, what has pushed your most important decisions more than anything else?",
@@ -186,7 +241,7 @@ var CHOICES = [
  },
  {
   "key": "firstmove",
-  "after": 28,
+  "afterSection": 3,
   "label": "A moment to reflect",
   "text": "You have just achieved what you once believed was out of reach. What do you do first?",
   "alt": "A goal you once thought was impossible is now done. What is the first thing you do?",
@@ -200,7 +255,7 @@ var CHOICES = [
  },
  {
   "key": "easeoff",
-  "after": 42,
+  "afterSection": 5,
   "label": "A moment to reflect",
   "text": "Over a long, demanding stretch, how do you decide when to ease off?",
   "alt": "During a long run of hard work, how do you know when it is time to slow down?",
@@ -210,6 +265,76 @@ var CHOICES = [
    "I schedule recovery and rewards in advance, whatever my energy level",
    "I keep going until the goal is complete, then reward myself",
    "I rarely stop, and I am not sure what stopping would look like"
+  ]
+ }
+ ,{
+  "key": "painarea",
+  "section": 8,
+  "label": "Your current pressure points",
+  "text": "Where does your greatest source of stress sit right now?",
+  "alt": "Thinking about what is placing the most strain on you at the moment, which area of life is it mainly in?",
+  "options": [
+   "Almost entirely in my professional life",
+   "Mostly professional, with some spill into my personal life",
+   "An even mix of professional and personal",
+   "Mostly personal, with some spill into my work",
+   "Almost entirely in my personal life"
+  ]
+ }
+ ,{
+  "key": "stressor",
+  "section": 8,
+  "label": "Your current pressure points",
+  "text": "Which of these creates the most strain for you at the moment?",
+  "alt": "Of the following, which one is currently weighing on you most?",
+  "options": [
+   "Workload and pace",
+   "Pressure to deliver results or to prove myself",
+   "A decision or change I have been putting off",
+   "A difficult relationship, at work or at home",
+   "Uncertainty about my direction or purpose"
+  ]
+ }
+ ,{
+  "key": "duration",
+  "section": 8,
+  "label": "Your current pressure points",
+  "text": "How long has this been your main source of strain?",
+  "alt": "For how long has this been the thing weighing on you most?",
+  "options": [
+   "Less than three months",
+   "Three to twelve months",
+   "One to three years",
+   "More than three years",
+   "In some form, for as long as I can remember"
+  ]
+ }
+ ,{
+  "key": "cost",
+  "section": 8,
+  "label": "Your current pressure points",
+  "text": "Where is it costing you the most?",
+  "alt": "In which area of your life is this having the biggest effect?",
+  "options": [
+   "My energy and health",
+   "My performance and results",
+   "My key relationships",
+   "My confidence and self-belief",
+   "My time for what matters to me"
+  ]
+ }
+ ,{
+  "key": "tried",
+  "section": 8,
+  "label": "Your current pressure points",
+  "text": "What have you tried so far?",
+  "alt": "Up to now, what has been your main way of dealing with it?",
+  "options": [
+   "Pushed through it",
+   "Planned or reorganised around it",
+   "Talked it through with someone I trust",
+   "Sought professional support or a structured programme",
+   "Avoided or deferred dealing with it"
   ]
  }
 ];
@@ -456,22 +581,44 @@ var STALL = {
  ]
 };
 
-var PER_SECTION = 7;
+var PER_SECTION = 8;
+var ARCH_SECTIONS = 7;
+var TRUST_SECTION = 7;
+var PRESSURE_SECTION = 8;
 var TOTAL = QUESTIONS.length;
 var TOTAL_STEPS = TOTAL + CHOICES.length;
 
-/* answers: array of 49 integers (1 to 5) */
+/* Ordered steps the participant moves through. t: "intro" (s), "q" (i), "c" (key) or "closing". */
+function buildFlow(){
+  var flow = [];
+  for (var s = 0; s <= TRUST_SECTION; s++) {
+    flow.push({ t:"intro", s:s });
+    for (var i = s * PER_SECTION; i < (s + 1) * PER_SECTION; i++) flow.push({ t:"q", i:i });
+    CHOICES.forEach(function(c){ if (c.afterSection === s) flow.push({ t:"c", key:c.key }); });
+  }
+  flow.push({ t:"intro", s:PRESSURE_SECTION });
+  CHOICES.forEach(function(c){ if (c.section === PRESSURE_SECTION) flow.push({ t:"c", key:c.key }); });
+  flow.push({ t:"closing" });
+  return flow;
+}
+
+/* value of a statement for archetype scoring, 1 to 9, reversed where flagged */
+function adj(q, v){ return q[3] ? (SCALE_MAX + 1 - v) : v; }
+
+/* answers: array of 64 integers (1 to 9). Only the 56 archetype statements are scored for archetype.
+   Trust statements are returned as a separate list and never feed the archetype percentages. */
 function computeResults(answers){
   var sums = ARCHETYPES.map(function(){ return 0; });
   var counts = ARCHETYPES.map(function(){ return 0; });
-  var secSums = SECTIONS.map(function(){ return 0; });
+  var secSums = [0,0,0,0,0,0,0];
   QUESTIONS.forEach(function(q, i){
-    var v = answers[i];
+    if (q[0] < 0) return;
+    var v = adj(q, answers[i]);
     sums[q[0]] += v; counts[q[0]] += 1;
     secSums[Math.floor(i / PER_SECTION)] += v;
   });
   var scores = ARCHETYPES.map(function(a, i){
-    var min = counts[i], range = counts[i] * 4;
+    var min = counts[i], range = counts[i] * (SCALE_MAX - 1);
     return { key:a.key, name:a.name, index:i, sum:sums[i], pct:Math.round(((sums[i] - min) / range) * 100) };
   });
   var ranking = scores.slice().sort(function(x, y){
@@ -479,6 +626,8 @@ function computeResults(answers){
   });
   var n = ranking.length;
   var sectionMeans = secSums.map(function(s){ return Math.round((s / PER_SECTION) * 10) / 10; });
+  var trust = [];
+  QUESTIONS.forEach(function(q, i){ if (q[0] < 0) trust.push({ i:i, text:q[1], theme:q[4], v:answers[i] }); });
   return {
     scores: scores,
     ranking: ranking,
@@ -488,10 +637,11 @@ function computeResults(answers){
     nextLowest: ranking[n - 2],
     tieAtTop: ranking[0].sum === ranking[1].sum,
     tieAtBottom: ranking[n - 1].sum === ranking[n - 2].sum,
-    sectionMeans: sectionMeans
+    sectionMeans: sectionMeans,
+    trust: trust
   };
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { ARCHETYPES:ARCHETYPES, SECTIONS:SECTIONS, SCALE:SCALE, QUESTIONS:QUESTIONS, CLOSING:CLOSING, STALL:STALL, CHOICES:CHOICES, computeResults:computeResults, PER_SECTION:PER_SECTION };
+  module.exports = { ARCHETYPES:ARCHETYPES, SECTIONS:SECTIONS, SCALE_MAX:SCALE_MAX, SCALE_ENDS:SCALE_ENDS, scaleLabel:scaleLabel, QUESTIONS:QUESTIONS, CLOSING:CLOSING, STALL:STALL, CHOICES:CHOICES, buildFlow:buildFlow, computeResults:computeResults, PER_SECTION:PER_SECTION, TOTAL:TOTAL, TOTAL_STEPS:TOTAL_STEPS };
 }
