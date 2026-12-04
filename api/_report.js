@@ -7,6 +7,7 @@ const E = require("../js/diagnostic-engine.js");
 const PROFILES = require("./_profiles.js");
 const STYLE = require("./_style.js");
 const LOGO = require("./_logo.js");
+const PR = require("./_prompts.js");
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const NAME_OF = {}; E.ARCHETYPES.forEach((a) => { NAME_OF[a.key] = a.name; });
@@ -25,9 +26,20 @@ function analyse(p) {
   const prof = (k) => PROFILES[k];
   const hooks = [];
   for (let i = 2 * E.PER_SECTION; i < 5 * E.PER_SECTION; i++) {
-    if (p.answers[i] === 5) hooks.push({ arch: NAME_OF[E.ARCHETYPES[E.QUESTIONS[i][0]].key], text: E.QUESTIONS[i][1] });
+    const q = E.QUESTIONS[i];
+    if (!q[3] && p.answers[i] >= 8) hooks.push({ arch: NAME_OF[E.ARCHETYPES[q[0]].key], text: q[1], v: p.answers[i] });
   }
-  const choices = E.CHOICES.map((c) => ({ key: c.key, q: c.text, a: p.choices[c.key] ? c.options[p.choices[c.key] - 1] : "Not answered", v: p.choices[c.key] }));
+  const label = (c) => (p.choices[c.key] ? c.options[p.choices[c.key] - 1] : "Not answered");
+  const all = E.CHOICES.map((c) => ({ key: c.key, q: c.text, a: label(c), v: p.choices[c.key], pressure: c.section === 8 }));
+  const choices = all.filter((c) => !c.pressure);
+  const pressure = all.filter((c) => c.pressure);
+  const pv = (k) => p.choices[k] || 0;
+  const pp = [];
+  if (pv("painarea")) pp.push(pv("painarea") <= 2 ? PR.area.pro : pv("painarea") === 3 ? PR.area.mix : PR.area.personal);
+  if (pv("stressor")) pp.push(PR.stressor[pv("stressor") - 1]);
+  if (pv("duration") >= 4) pp.push(PR.long);
+  if (PR.tried[pv("tried")]) pp.push(PR.tried[pv("tried")]);
+  const trust = r.trust.map((t, k) => ({ short: PR.trustShort[k], text: t.text, v: t.v, prompt: PR.trust[k], notable: t.v <= 3 || t.v >= 8 }));
   const flags = [];
   const c = (k) => (p.choices[k] || 0);
   if (c("firstmove") === 1) flags.push("After a major goal, their first move is to plan the next one. Worth exploring how, and when, they recover.");
@@ -38,10 +50,16 @@ function analyse(p) {
   if (c("riskstance") === 5) flags.push("Risk stance: passes unless the outcome is close to certain. Explore what opportunities that has closed off.");
   const sig = {
     readiness: p.closing.readiness, growth: p.closing.growth,
-    readinessLabel: E.SCALE[p.closing.readiness - 1], growthLabel: E.SCALE[p.closing.growth - 1],
+    readinessLabel: E.scaleLabel(p.closing.readiness), growthLabel: E.scaleLabel(p.closing.growth),
   };
+  /* three things that matter most to them: their stated driver plus the two highest rated straight statements about what energises them and where they belong */
+  const matter = [];
+  if (c("driver")) matter.push(E.CHOICES.filter((x) => x.key === "driver")[0].options[c("driver") - 1]);
+  const cand = [];
+  for (let i = 5 * E.PER_SECTION; i < 7 * E.PER_SECTION; i++) if (!E.QUESTIONS[i][3]) cand.push({ i, v: p.answers[i] });
+  cand.sort((x, y) => y.v - x.v || x.i - y.i).slice(0, 2).forEach((x) => matter.push(E.QUESTIONS[x.i][1]));
   const now = sydneyDate(new Date());
-  return { r, prof, hooks, choices, flags, sig, now, primary: PROFILES[r.primary.key], secondary: PROFILES[r.secondary.key] };
+  return { r, prof, hooks, choices, pressure, pp, trust, matter, flags, sig, now, archPrompts: PR.arch[r.primary.key], primary: PROFILES[r.primary.key], secondary: PROFILES[r.secondary.key] };
 }
 
 const li = (arr) => "<ul>" + arr.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>";
@@ -57,7 +75,7 @@ function buildReportHtml(p) {
   const pk = r.primary.key, name = esc(p.first + " " + p.last);
   const pn = r.primary.name, sn = r.secondary.name, ln = r.lowest.name, nl = r.nextLowest.name;
   const archBars = bars(r.ranking.map((x, i) => ({ name: x.name, small: PROFILES[x.key].tag, width: x.pct, label: x.pct + "%", top: i < 2 })));
-  const secBars = bars(E.SECTIONS.map((s, i) => ({ name: s.title, width: Math.round((r.sectionMeans[i] / 5) * 100), label: r.sectionMeans[i].toFixed(1), top: r.sectionMeans[i] === Math.max.apply(null, r.sectionMeans) })));
+  const secBars = bars(E.SECTIONS.slice(0, 7).map((s, i) => ({ name: s.title, width: Math.round((r.sectionMeans[i] / 9) * 100), label: r.sectionMeans[i].toFixed(1), top: r.sectionMeans[i] === Math.max.apply(null, r.sectionMeans) })));
   const hi = r.sectionMeans.indexOf(Math.max.apply(null, r.sectionMeans)), lo = r.sectionMeans.indexOf(Math.min.apply(null, r.sectionMeans));
 
   const stall = E.STALL[pk].map((s) =>
@@ -71,8 +89,8 @@ function buildReportHtml(p) {
   const loop = P.loop;
   const hooksHtml = a.hooks.length
     ? "<ul>" + a.hooks.map((h) => "<li><b>" + esc(h.arch) + ":</b> " + esc(h.text) + "</li>").join("") + "</ul>"
-    : "<p>No statements at Strongly agree in the pressure, early patterns and stuck sections. See the full answers below.</p>";
-  const allAnswers = E.QUESTIONS.map((q, i) => "<li>" + (i + 1) + ". [" + esc(NAME_OF[E.ARCHETYPES[q[0]].key]) + "] " + esc(p.reworded[i] ? q[2] + " (reworded)" : q[1]) + " <b>" + esc(E.SCALE[p.answers[i] - 1]) + "</b></li>").join("");
+    : "<p>No statements rated 8 or 9 in the pressure, early patterns and stuck sections. See the full answers below.</p>";
+  const allAnswers = E.QUESTIONS.map((q, i) => "<li>" + (i + 1) + ". [" + esc(q[0] < 0 ? "Trust and integrity" : NAME_OF[E.ARCHETYPES[q[0]].key]) + "] " + esc(p.reworded[i] ? q[2] + " (reworded)" : q[1]) + " <b>" + p.answers[i] + " of 9</b>" + (q[3] ? " (reverse scored)" : "") + "</li>").join("");
   const tieNote = r.tieAtTop ? '<p class="note">Primary and secondary scores are tied (' + esc(pn) + " and " + esc(sn) + "). Worth exploring both.</p>" : "";
 
   return '<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
@@ -112,18 +130,26 @@ function buildReportHtml(p) {
     "<h3>Who they clash with most</h3>" + pairBox(P.clashes, "Most friction", true) + "</section>" +
 
     '<section><hr class="rule"><h2>The seven areas at a glance</h2>' + secBars +
-    '<p class="note">Scores run from 1 to 5 and show how strongly the statements in each area describe them. In the pressure, early patterns and stuck areas, a higher number means the pattern shows up more often.</p>' +
+    '<p class="note">Scores run from 1 to 9 and show how strongly the statements in each area describe them. In the pressure, early patterns and stuck areas, a higher number means the pattern shows up more often.</p>' +
     "<p>Their strongest area is " + esc(E.SECTIONS[hi].title.toLowerCase()) + ". Their lowest is " + esc(E.SECTIONS[lo].title.toLowerCase()) + ".</p></section>" +
 
     '<section><hr class="rule"><h2>Reflection answers</h2><p>Not scored. These open the conversation on risk, drivers, reward and recovery.</p>' +
     "<ul>" + a.choices.map((c) => "<li><b>" + esc(c.q) + "</b> " + esc(c.a) + "</li>").join("") + "</ul>" +
     (a.flags.length ? "<h3>Worth exploring</h3>" + a.flags.map((f) => '<p class="flag">' + esc(f) + "</p>").join("") : "") + "</section>" +
 
-    '<section><hr class="rule"><h2>In their words</h2><p class="quote">' + esc((p.goal || "").trim() || "No goal given.") + "</p><ul>" +
-    "<li>Ready to take focused action in the next 90 days: " + esc(a.sig.readinessLabel) + " (" + a.sig.readiness + " of 5)</li>" +
-    "<li>Believes habits and patterns can change with the right support: " + esc(a.sig.growthLabel) + " (" + a.sig.growth + " of 5)</li></ul></section>" +
+    '<section><hr class="rule"><h2>Pressure points</h2><p>Where the strain sits right now, in their own selections.</p><ul>' +
+    a.pressure.map((c) => "<li><b>" + esc(c.q) + "</b> " + esc(c.a) + "</li>").join("") + "</ul>" +
+    (a.pp.length ? "<h3>Worth exploring</h3>" + a.pp.map((f) => '<p class="flag">' + esc(f) + "</p>").join("") : "") + "</section>" +
 
-    '<section><hr class="rule"><h2>For the call</h2><p>Statements they strongly agreed with in the pressure, early patterns and stuck sections. These are good places to start.</p>' + hooksHtml +
+    '<section><hr class="rule"><h2>Trust and integrity</h2><p>Not part of the archetype score. These are conversation prompts, not a verdict on character. Ratings of 3 or lower, and 8 or higher, are shaded as the brightest bars.</p>' +
+    bars(a.trust.map((t) => ({ name: t.short, width: Math.round((t.v / 9) * 100), label: t.v + " of 9", top: t.notable }))) +
+    "<h3>Questions to explore</h3><ul>" + a.trust.map((t) => "<li><b>" + esc(t.short) + ":</b> " + esc(t.prompt) + "</li>").join("") + "</ul></section>" +
+
+    '<section><hr class="rule"><h2>In their words</h2><p class="quote">' + esc((p.goal || "").trim() || "No goal given.") + "</p><ul>" +
+    "<li>Ready to take focused action in the next 90 days: " + esc(a.sig.readinessLabel) + " (" + a.sig.readiness + " of 9)</li>" +
+    "<li>Believes habits and patterns can change with the right support: " + esc(a.sig.growthLabel) + " (" + a.sig.growth + " of 9)</li></ul></section>" +
+
+    '<section><hr class="rule"><h2>For the call</h2><h3>Questions to open the conversation</h3>' + li(a.archPrompts) + '<h3>Statements they rated 8 or 9</h3><p>From the pressure, early patterns and stuck sections. These are good places to start.</p>' + hooksHtml +
     "<h3>Underlying assumptions to test</h3>" + li(E.STALL[pk].map((s) => s.title + ": " + s.assumption)) +
     '<details class="stall"><summary><span>Full answers<small>All ' + E.QUESTIONS.length + " statements with their responses. Tap to open.</small></span></summary><div class=\"stall-grid\"><div class=\"stall-item\"><ul>" + allAnswers + "</ul></div></div></details></section>" +
 
@@ -154,8 +180,15 @@ function buildEmailText(p) {
   L.push(""); L.push("Reflection answers");
   a.choices.forEach((c) => L.push(c.q + " " + c.a));
   a.flags.forEach((f) => L.push("Worth exploring: " + f));
-  L.push(""); L.push("Ready to take focused action in the next 90 days: " + a.sig.readinessLabel + " (" + a.sig.readiness + " of 5)");
-  L.push("Believes habits and patterns can change with the right support: " + a.sig.growthLabel + " (" + a.sig.growth + " of 5)");
+  L.push(""); L.push("Pressure points");
+  a.pressure.forEach((c) => L.push(c.q + " " + c.a));
+  a.pp.forEach((f) => L.push("Worth exploring: " + f));
+  L.push(""); L.push("Trust and integrity (not part of the archetype score)");
+  a.trust.forEach((t) => L.push("- " + t.short + ": " + t.v + " of 9. " + t.prompt));
+  L.push(""); L.push("Questions to open the conversation");
+  a.archPrompts.forEach((q) => L.push("- " + q));
+  L.push(""); L.push("Ready to take focused action in the next 90 days: " + a.sig.readinessLabel + " (" + a.sig.readiness + " of 9)");
+  L.push("Believes habits and patterns can change with the right support: " + a.sig.growthLabel + " (" + a.sig.growth + " of 9)");
   L.push("Most wants to be different in six months: " + ((p.goal || "").trim() || "left blank"));
   L.push(""); L.push("The full branded report, with dropdowns, is attached. Open it in a browser.");
   return L.join("\n");
@@ -183,8 +216,11 @@ function buildEmailHtml(p) {
     H("Compatibility") + pp("Most compatible with: " + P.pairs.map((x) => NAME_OF[x[0]]).join(" and ")) + pp("Clashes with most: " + P.clashes.map((x) => NAME_OF[x[0]]).join(" and ")) +
     H("Reflection answers") + a.choices.map((c) => '<p style="margin:0 0 8px"><b>' + esc(c.q) + "</b><br>" + esc(c.a) + "</p>").join("") +
     (a.flags.length ? '<p style="margin:12px 0 4px;font-weight:bold">Worth exploring</p>' + ul(a.flags) : "") +
+    H("Pressure points") + a.pressure.map((c) => '<p style="margin:0 0 8px"><b>' + esc(c.q) + "</b><br>" + esc(c.a) + "</p>").join("") + (a.pp.length ? ul(a.pp) : "") +
+    H("Trust and integrity") + pp("Not part of the archetype score. Conversation prompts only.") + ul(a.trust.map((t) => t.short + ": " + t.v + " of 9. " + t.prompt)) +
+    H("Questions to open the conversation") + ul(a.archPrompts) +
     H("In their words") + '<p style="margin:0 0 10px;font-style:italic">' + esc((p.goal || "").trim() || "No goal given.") + "</p>" +
-    ul(["Ready to take focused action in the next 90 days: " + a.sig.readinessLabel + " (" + a.sig.readiness + " of 5)", "Believes habits and patterns can change with the right support: " + a.sig.growthLabel + " (" + a.sig.growth + " of 5)"]) +
+    ul(["Ready to take focused action in the next 90 days: " + a.sig.readinessLabel + " (" + a.sig.readiness + " of 9)", "Believes habits and patterns can change with the right support: " + a.sig.growthLabel + " (" + a.sig.growth + " of 9)"]) +
     "</div>";
 }
 

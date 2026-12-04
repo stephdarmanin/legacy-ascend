@@ -47,8 +47,6 @@ Each item says **what's needed**, **why**, and **what Claude will do** once you 
   (Production and Preview). *Why:* completed archetype diagnostics at `/diagnostic` are emailed
   to you only; without the key, submissions show an error. Later, verify stephdarmanin.com in
   Resend (DNS records in GoDaddy) and set `FROM_EMAIL`.
-- [ ] **Diagnostic call button.** *Needed:* the real Calendly link for the 15 minute call
-  (`BOOKING_URL` in `diagnostic.html`).
 - [ ] **Diagnostic references and names.** A reference list for the research claims in the
   "Where progress tends to stall" patterns, and a trademark check on the seven archetype names.
 
