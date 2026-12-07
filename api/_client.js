@@ -103,6 +103,6 @@ function buildClientHtml(p, opts) {
 
     '<section class="panel notes"><h2>For our conversation</h2>' + (goal ? '<p class="sub" style="margin-bottom:10px">What you most want to be different in six months:</p><p class="quote">' + esc(goal) + "</p>" : "") + '<div class="grid g3" style="margin-top:22px"><div class="card"><p class="k">What stood out?</p><p>&nbsp;</p></div><div class="card"><p class="k">What surprised you?</p><p>&nbsp;</p></div><div class="card"><p class="k">What will you try first?</p><p>&nbsp;</p></div></div></section>' +
 
-    '<footer><button class="pbtn" onclick="window.print()">Save as PDF</button><span class="n">Legacy Ascend Executive Coaching</span>Informed by behavioural science, neuroscience and CBT principles<br>This report is a self-reflection tool for coaching conversations. It is not a clinical evaluation or a medical diagnosis.</footer></div></body></html>';
+    '<footer><button class="pbtn" onclick="window.print()">Save as PDF</button><span class="n">Legacy Ascend Executive Coaching</span><span style="white-space:nowrap">Informed by behavioural science, neuroscience and CBT principles &nbsp;|&nbsp; Confidential</span><br>This report is a self-reflection tool for coaching conversations. It is not a clinical evaluation or a medical diagnosis.</footer></div></body></html>';
 }
 module.exports = { buildClientHtml };
