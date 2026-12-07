@@ -99,3 +99,10 @@ rename · corporate workshop section · footer socials + legal links · phone nu
 everywhere · Shop page · Privacy/Terms/Disclaimer/Returns pages · Media books + op-eds +
 podcasts · Speaking topics & signature talks · About page rewritten to your real bio ·
 favicon + social tags · all new image assets added · cropped headshot framed in the homepage hero.
+
+## Email list sheet (Google Sheet fills itself)
+- [ ] Create a blank Google Sheet named "Legacy Ascend Email List".
+- [ ] In it: Extensions > Apps Script. Delete the starter code, paste `docs/google-sheet-script.gs`, change `CHANGE-ME` to your own secret word, Save.
+- [ ] Deploy > New deployment > type "Web app" > Execute as: Me > Who has access: Anyone > Deploy (approve the permissions). Copy the Web app URL.
+- [ ] In Vercel > Settings > Environment Variables add `SHEET_WEBHOOK_URL` (that URL) and `SHEET_SECRET` (your secret word), then redeploy.
+- [ ] Do one test submission and check a row appears. Needs the diagnostic to be merged and live first.
