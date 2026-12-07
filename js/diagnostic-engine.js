@@ -3,7 +3,7 @@
    so the questions, scoring and stall patterns have one source of truth. */
 /*
   Seven archetypes. 56 archetype statements in 7 sections of 8 (every archetype appears 8 times: 7 straight, 1 reverse scored),
-  plus 8 Trust and integrity statements (reported separately, not part of the archetype score),
+  plus 10 Trust and integrity statements (reported separately, not part of the archetype score),
   9 multiple choice questions (4 reflections, 5 pressure points) and 2 closing statements. All statements use a 1 to 9 scale.
   Change a name, statement or stall pattern here and everything updates.
 */
@@ -169,7 +169,7 @@ var EXTRA = [
      "I get the most energy from periods when my regular commitments are shifting."]
 ];
 
-/* Eight Trust and integrity statements. Not part of the archetype score. [null, statement, reworded, theme] */
+/* Ten Trust and integrity statements. Not part of the archetype score. [null, statement, reworded, theme] */
 var TRUST = [
   [-1,"I will soften a message to protect someone's feelings, even when that makes it less precise.",
       "I am willing to blunt a message to spare someone's feelings, even if accuracy suffers.","honesty"],
@@ -177,6 +177,10 @@ var TRUST = [
       "There are times when a minor untruth is the better choice for someone else's sake.","honesty"],
   [-1,"I follow through on small commitments as reliably as I do on large ones.",
       "I keep my minor commitments with the same discipline as my major ones.","reliability"],
+  [-1,"I meet my commitments to the standard I promised, and by the date I promised.",
+      "I deliver what I commit to, at the quality and on the timeline I agreed.","reliability"],
+  [-1,"When I cannot meet a commitment, I tell the other person before the deadline rather than after it.",
+      "If I am going to miss a commitment, I say so in advance, not once the date has passed.","reliability"],
   [-1,"I trust my own judgment when the stakes are high and the answer is unclear.",
       "I back my own judgment on important decisions, even without a clear answer.","selftrust"],
   [-1,"I extend trust to new colleagues before they have proven themselves.",
@@ -586,6 +590,8 @@ var ARCH_SECTIONS = 7;
 var TRUST_SECTION = 7;
 var PRESSURE_SECTION = 8;
 var TOTAL = QUESTIONS.length;
+/* section of statement i: the first 7 sections hold 8 each, the Trust and integrity section holds the rest */
+function sectionOf(i){ return Math.min(TRUST_SECTION, Math.floor(i / PER_SECTION)); }
 var TOTAL_STEPS = TOTAL + CHOICES.length;
 
 /* Ordered steps the participant moves through. t: "intro" (s), "q" (i), "c" (key) or "closing". */
@@ -593,7 +599,7 @@ function buildFlow(){
   var flow = [];
   for (var s = 0; s <= TRUST_SECTION; s++) {
     flow.push({ t:"intro", s:s });
-    for (var i = s * PER_SECTION; i < (s + 1) * PER_SECTION; i++) flow.push({ t:"q", i:i });
+    for (var i = 0; i < TOTAL; i++) if (sectionOf(i) === s) flow.push({ t:"q", i:i });
     CHOICES.forEach(function(c){ if (c.afterSection === s) flow.push({ t:"c", key:c.key }); });
   }
   flow.push({ t:"intro", s:PRESSURE_SECTION });
@@ -615,7 +621,7 @@ function computeResults(answers){
     if (q[0] < 0) return;
     var v = adj(q, answers[i]);
     sums[q[0]] += v; counts[q[0]] += 1;
-    secSums[Math.floor(i / PER_SECTION)] += v;
+    secSums[sectionOf(i)] += v;
   });
   var scores = ARCHETYPES.map(function(a, i){
     var min = counts[i], range = counts[i] * (SCALE_MAX - 1);
@@ -643,5 +649,5 @@ function computeResults(answers){
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { ARCHETYPES:ARCHETYPES, SECTIONS:SECTIONS, SCALE_MAX:SCALE_MAX, SCALE_ENDS:SCALE_ENDS, scaleLabel:scaleLabel, QUESTIONS:QUESTIONS, CLOSING:CLOSING, STALL:STALL, CHOICES:CHOICES, buildFlow:buildFlow, computeResults:computeResults, PER_SECTION:PER_SECTION, TOTAL:TOTAL, TOTAL_STEPS:TOTAL_STEPS };
+  module.exports = { ARCHETYPES:ARCHETYPES, SECTIONS:SECTIONS, SCALE_MAX:SCALE_MAX, SCALE_ENDS:SCALE_ENDS, scaleLabel:scaleLabel, QUESTIONS:QUESTIONS, CLOSING:CLOSING, STALL:STALL, CHOICES:CHOICES, buildFlow:buildFlow, sectionOf:sectionOf, computeResults:computeResults, PER_SECTION:PER_SECTION, TOTAL:TOTAL, TOTAL_STEPS:TOTAL_STEPS };
 }

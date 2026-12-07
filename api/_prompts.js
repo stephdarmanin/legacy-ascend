@@ -27,11 +27,13 @@ module.exports = {
     "How do you decide when softening helps the other person and when it protects you?",
     "Where is your line between kindness and untruth, and who decides?",
     "Which small commitment slips most often, and what does that signal to others?",
+    "Where do you deliver to a lower standard or later date than you promised, and what drives that?",
+    "When did you last tell someone early that you would miss a commitment, and how did it land?",
     "When did you last override your own judgment, and what happened?",
     "How quickly do you trust new people, and what has that taught you?",
     "What would your team say you are most and least reliable for?",
     "In your last hard conversation, what were you feeling, and when did you notice it?",
     "Which people get the version of you that shows up when your mood is low?"
   ],
-  trustShort: ["Softening a message", "Small untruths", "Small commitments", "Trusting my own judgment", "Trusting new people", "Others trust me to deliver", "Naming feelings in the moment", "Mood and how I treat people"]
+  trustShort: ["Softening a message", "Small untruths", "Small commitments", "Meeting the standard and date", "Warning before a miss", "Trusting my own judgment", "Trusting new people", "Others trust me to deliver", "Naming feelings in the moment", "Mood and how I treat people"]
 };

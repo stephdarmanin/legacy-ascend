@@ -184,6 +184,9 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
 .foot-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 22px;font-size:13px;color:var(--muted)}
 .foot-line .name{font-family:var(--serif);font-size:20px;color:var(--gold);font-weight:600}
 .foot-line .div{width:1px;height:20px;background:var(--line)}
+.foot-meta{margin:10px 0 0;font-size:13px;color:var(--muted);white-space:nowrap}
+.foot-meta .bar{margin:0 12px;color:var(--gold)}
+.foot-meta .tail{white-space:nowrap}
 .foot-note{max-width:640px;margin:14px auto 0;font-size:12px;color:rgba(245,240,232,.5)}
 
 @media (max-width:780px){
@@ -208,6 +211,10 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
   .opt,.closing-item .opt{min-height:54px;font-size:15px;padding:14px}
   .qside{order:2}
   .foot-line .div{display:none}
+  .foot-meta{font-size:12px;white-space:normal;padding:0 8px;line-height:1.6}
+  .foot-meta .tail{white-space:nowrap}
+  .foot-meta .bar{margin:0 .5em}
+  input,textarea,select{font-size:16px}
   .kbd-tip{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -233,7 +240,7 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
       <a class="btn" href="#details">Begin the diagnostic</a>
       <ul class="stats" aria-label="Diagnostic overview">
         <li><b>7</b>Archetypes</li>
-        <li><b>73</b>Questions</li>
+        <li><b>75</b>Questions</li>
         <li><b>12</b>Minutes</li>
       </ul>
     </div>
@@ -299,13 +306,8 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
 </main>
 
 <footer>
-  <div class="foot-line">
-    <span class="name">Legacy Ascend Executive Coaching</span>
-    <span class="div"></span>
-    <span>Informed by behavioural science, neuroscience and CBT principles</span>
-    <span class="div"></span>
-    <span>Confidential</span>
-  </div>
+  <div class="foot-line"><span class="name">Legacy Ascend Executive Coaching</span></div>
+  <p class="foot-meta"><span>Informed by behavioural science, neuroscience and CBT principles</span><span class="tail"><span class="bar">|</span><span>Confidential</span></span></p>
   <p class="foot-note">This is a self-reflection tool for coaching conversations. It is not a clinical evaluation or a medical diagnosis.</p>
 </footer>
 
@@ -468,7 +470,7 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
 
   /* ---------- one statement ---------- */
   function showQuestion(i){
-    var s = Math.floor(i / PER_SECTION), q = QUESTIONS[i];
+    var s = sectionOf(i), q = QUESTIONS[i];
     clear(stage);
     state.view = "q";
     var n = stepNum(state.pos);
