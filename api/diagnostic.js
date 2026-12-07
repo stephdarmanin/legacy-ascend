@@ -5,6 +5,8 @@
    Environment variables (set in Vercel > Project > Settings > Environment Variables):
      RESEND_API_KEY   required. Create at resend.com > API Keys.
      TO_EMAIL         optional. Defaults to hello@stephdarmanin.com.
+     SHEET_WEBHOOK_URL optional. Google Apps Script web app URL that adds each participant to a sheet (see OUTSTANDING.md).
+     SHEET_SECRET     optional. Same secret as in the Apps Script.
      FROM_EMAIL       optional. Defaults to Resend's test sender "Legacy Ascend <onboarding@resend.dev>", which can only
                       deliver to the email address the Resend account was created with. Once the domain is verified in
                       Resend, set this to e.g. "Legacy Ascend <diagnostic@stephdarmanin.com>". */
@@ -76,5 +78,14 @@ module.exports = async function handler(req, res) {
     const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     if (!r.ok) { console.error("Resend error", r.status, await r.text()); return res.status(502).json({ ok: false, error: "Email failed" }); }
   } catch (e) { console.error("Resend request failed", e); return res.status(502).json({ ok: false, error: "Email failed" }); }
+  /* Optional: add a row to a Google Sheet (email list). Never blocks or fails the submission. */
+  const hook = process.env.SHEET_WEBHOOK_URL;
+  if (hook) {
+    try {
+      const rr = E.computeResults(p.answers);
+      await fetch(hook, { method: "POST", headers: { "Content-Type": "text/plain" }, redirect: "follow", signal: AbortSignal.timeout(6000),
+        body: JSON.stringify({ secret: process.env.SHEET_SECRET || "", date: new Date().toISOString(), first: p.first, last: p.last, email: p.email, phone: p.phone, city: p.city, primary: rr.primary.name, secondary: rr.secondary.name }) });
+    } catch (e) { console.error("Sheet log failed", e); }
+  }
   return res.status(200).json({ ok: true });
 };
