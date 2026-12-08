@@ -56,7 +56,7 @@ footer .n{font-family:var(--serif);color:var(--gold);font-size:19px;display:bloc
 .card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
 .card:hover,.tile-lift:hover{transform:translateY(-6px);box-shadow:0 14px 28px rgba(0,0,0,.35);border-color:var(--gold)}
 .exp .card{text-align:center}
-.exp .num{width:68px;height:68px;border-radius:50%;background:var(--gold);color:#0B1F24;font-family:var(--serif);font-weight:700;font-size:40px;line-height:1;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.exp .num{width:68px;height:68px;border-radius:50%;background:var(--gold);color:#FFFFFF;font-family:var(--serif);font-weight:700;font-size:40px;line-height:1;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
 .vis{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:34px;align-items:center}
 .vis svg{width:100%;height:auto;display:block}.vis>div{min-width:0}
 .seg{cursor:pointer;transition:transform .2s ease,opacity .2s ease;transform-origin:50% 50%}
@@ -71,6 +71,11 @@ footer .n{font-family:var(--serif);color:var(--gold);font-size:19px;display:bloc
 .pt{cursor:pointer;transition:r .15s ease}
 .show .card h3{font-size:21px}.show .card p{color:var(--cream)}.opp .card{border-color:rgba(201,168,76,.45);background:rgba(201,168,76,.07)}
 @media (max-width:820px){.vis{grid-template-columns:1fr}}
+
+.g5 .card .k,.g4 .card .k{margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid rgba(201,168,76,.3)}
+.g5 .card p:not(.k),.g4 .card p:not(.k){line-height:1.6}
+.notes .card{display:flex;align-items:center;justify-content:center;text-align:center;min-height:130px}
+.notes .card .k{margin:0}
 @media print{.card:hover{transform:none;box-shadow:none}}
 @media (max-width:820px){.g3,.g4,.g5{grid-template-columns:1fr 1fr}.bar-row{grid-template-columns:1fr 48px}.bar-row .track{grid-column:1/-1;order:3}.scale-row{grid-template-columns:1fr}.ends{margin-left:0}}
 @media (max-width:560px){.g2,.g3,.g4,.g5{grid-template-columns:1fr}}
@@ -135,6 +140,8 @@ function buildClientHtml(p, opts) {
 
     '<section class="hero"><p class="eyebrow">Your Archetype Diagnostic</p><h1>' + name + '</h1><p class="lead-name">' + esc(r.primary.name) + '</p><p class="tag">' + esc(first(P.summary)) + "</p></section>" +
 
+    '<section class="panel"><h2>Your archetype mix</h2><p class="sub">The share each archetype holds within your own profile. Tap a slice to explore.</p>' + donut(r) + '</section>' +
+
     '<section class="panel"><h2>Your seven archetypes</h2><p class="sub">Everyone uses all seven at different points in their career and life. These are the ones that lead for you right now. Percentages show relative strength within your own profile.</p><div class="bars">' + bars + "</div></section>" +
 
     '<section class="panel"><h2>At a glance</h2><p class="sub">The styles you lean on most, and the one you use least.</p><div class="grid g3">' + tile("Lead", r.primary, "lead") + tile("Second", r.secondary, "") + tile("Room to grow", r.lowest, "") + "</div></section>" +
@@ -146,8 +153,6 @@ function buildClientHtml(p, opts) {
     '<section class="panel show"><h2>How this shows up</h2><p class="sub">Patterns that tend to appear, often for years, in leaders with your profile. Notice which ones you recognise.</p><div class="grid g3">' + SHOWS[pk].shows.map((x) => '<div class="card"><h3>' + esc(x[0]) + "</h3><p>" + esc(x[1]) + "</p></div>").join("") + '</div></section>' +
 
     '<section class="panel opp"><h2>Where the opportunity sits</h2><p class="sub">Two shifts that tend to release the most capacity for a leader like you.</p><div class="grid g2">' + SHOWS[pk].opps.map((x) => '<div class="card"><h3>' + esc(x[0]) + "</h3><p>" + esc(x[1]) + "</p></div>").join("") + '</div></section>' +
-
-    '<section class="panel"><h2>Your archetype mix</h2><p class="sub">The share each archetype holds within your own profile. Tap a slice to explore.</p>' + donut(r) + '</section>' +
 
     '<section class="panel"><h2>Your trust profile</h2><p class="sub">Six dimensions of trust and integrity, from one to nine. Tap a point to explore.</p>' + radar(r) + '</section>' +
 
@@ -163,8 +168,8 @@ function buildClientHtml(p, opts) {
 
     '<section class="panel exp"><h2>Three experiments for the next two weeks</h2><p class="sub">Small, specific, and easy to review at our next conversation.</p><div class="grid g3">' + exp + "</div></section>" +
 
-    '<section class="panel notes"><h2>For our conversation</h2>' + (goal ? '<p class="sub" style="margin-bottom:10px">What you most want to be different in six months:</p><p class="quote">' + esc(goal) + "</p>" : "") + '<div class="grid g3" style="margin-top:22px"><div class="card"><p class="k">What stood out?</p><p>&nbsp;</p></div><div class="card"><p class="k">What surprised you?</p><p>&nbsp;</p></div><div class="card"><p class="k">What will you try first?</p><p>&nbsp;</p></div></div></section>' +
+    '<section class="panel notes"><h2>For our conversation</h2>' + (goal ? '<p class="sub" style="margin-bottom:10px">What you most want to be different in six months:</p><p class="quote">' + esc(goal) + "</p>" : "") + '<div class="grid g3" style="margin-top:22px"><div class="card"><p class="k">What stood out?</p></div><div class="card"><p class="k">What surprised you?</p></div><div class="card"><p class="k">What will you try first?</p></div></div></section>' +
 
-    '<footer><button class="pbtn" onclick="window.print()">Save as PDF</button><span class="n">Legacy Ascend Executive Coaching</span><span>Informed by behavioural science, neuroscience and CBT principles <span style="white-space:nowrap">&nbsp;|&nbsp; Confidential</span></span><br>This report is a self-reflection tool for coaching conversations. It is not a clinical evaluation or a medical diagnosis.</footer></div>' + SCRIPT + '</body></html>';
+    '<footer><button class="pbtn" onclick="window.print()">Save as PDF</button><span class="n">Legacy Ascend Executive Coaching</span><span>Informed by neuroscience, behavioural science, and CBT principles <span style="white-space:nowrap">&nbsp;|&nbsp; Confidential</span></span><br>This report is a self-reflection tool for coaching conversations. It is not a clinical evaluation or a medical diagnosis.</footer></div>' + SCRIPT + '</body></html>';
 }
 module.exports = { buildClientHtml };
