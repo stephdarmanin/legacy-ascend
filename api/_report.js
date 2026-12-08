@@ -88,6 +88,17 @@ function buildReportHtml(p) {
     '<div class="box"><span class="tag' + (friction ? " friction" : "") + '">' + tagText + "</span><h3>" + esc(NAME_OF[k]) + "</h3><p>" + esc(firstSentence(PROFILES[k].summary)) +
     "</p><p>" + (friction ? "Where it shows up" : "Why it works") + ": " + esc(why.charAt(0).toUpperCase() + why.slice(1)) + "</p></div>").join("") + "</div>";
 
+  const C0 = require("./_coach.js"), CC = C0[pk];
+  const hl = (arr) => "<ul>" + arr.map((x) => '<li><span class="hl">' + esc(x) + "</span></li>").join("") + "</ul>";
+  const notable = a.trust.filter((t) => t.notable);
+  const archSection = (x, role, full) => {
+    const PP = PROFILES[x.key], K = C0[x.key], SH = SHOWS[x.key];
+    return '<section><hr class="rule"><p class="eyebrow" style="margin-bottom:8px">' + role + "</p><h2>" + esc(x.name) + " (" + x.pct + '%)</h2><p class="lead-p">' + esc(PP.summary) + "</p>" +
+      '<div class="two"><div class="box"><h3>How they decide</h3>' + li(PP.decide) + '</div><div class="box"><h3>How they handle change</h3>' + li(PP.change) + "</div></div>" +
+      '<div class="two"><div class="box hot"><h3>What scares them</h3>' + hl(K.fears) + '</div><div class="box hot"><h3>What intimidates them</h3>' + hl(K.intimidates) + "</div></div>" +
+      '<div class="two"><div class="box hot"><h3>Avoids and procrastinates</h3>' + hl(K.avoids) + '</div><div class="box hot"><h3>Self-sabotage and bad habits</h3>' + hl(K.sabotage) + "</div></div>" +
+      "<h3>How it shows up</h3>" + SH.shows.slice(0, full ? 3 : 2).map((y) => '<p><b>' + esc(y[0]) + ".</b> " + esc(y[1]) + "</p>").join("") + "</section>";
+  };
   const loop = P.loop;
   const hooksHtml = a.hooks.length
     ? "<ul>" + a.hooks.map((h) => "<li><b>" + esc(h.arch) + ":</b> " + esc(h.text) + "</li>").join("") + "</ul>"
@@ -98,64 +109,45 @@ function buildReportHtml(p) {
   return '<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
     "<title>Archetype Diagnostic: " + name + '</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
     '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet"><style>' + STYLE +
-    ".lockup{display:flex;align-items:center;justify-content:center;gap:14px}.lockup img{height:56px;width:56px;display:block}.lockup .brand{text-align:left;line-height:34px}.lockup .brand small{line-height:18px;margin-top:4px}.contact{font-size:14px;color:var(--muted);margin:0 0 8px}.flag{border-left:2px solid var(--gold);padding:6px 0 6px 14px;margin:0 0 12px;color:var(--cream)}" +
+    ".lockup{display:flex;align-items:center;justify-content:center;gap:14px}.lockup img{height:56px;width:56px;display:block}.lockup .brand{text-align:left;line-height:34px}.lockup .brand small{line-height:18px;margin-top:4px}.contact{font-size:14px;color:var(--muted);margin:0 0 8px}.glance.four{grid-template-columns:repeat(4,1fr)}@media(max-width:700px){.glance.four{grid-template-columns:1fr 1fr}}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}.hl{background:rgba(201,168,76,.26);color:var(--cream);font-weight:700;padding:1px 6px;border-radius:2px}.box.hot{border-color:rgba(201,168,76,.5)}.tile.low{opacity:.85}.flag{border-left:2px solid var(--gold);padding:6px 0 6px 14px;margin:0 0 12px;color:var(--cream)}" +
     '</style></head><body><div class="sample">Confidential: coach copy. This report is not sent to the participant.</div>' +
     '<header class="top wrap"><div class="lockup"><img src="' + LOGO + '" alt=""><div class="brand">Legacy Ascend<small>Executive Coaching</small></div></div></header><main class="wrap">' +
 
-    '<div class="cover"><p class="eyebrow">Archetype Diagnostic Report</p><h1>' + name + "</h1>" +
+    '<div class="cover"><p class="eyebrow">Coach brief</p><h1>' + name + "</h1>" +
     '<p class="prepared">Completed ' + a.now.date + " at " + a.now.time + " Sydney time (" + p.minutes + " min)</p>" +
     '<p class="contact">' + esc(p.email) + (p.phone ? " &middot; " + esc(p.phone) : "") + (p.country ? " &middot; " + esc(p.country) : "") + "</p>" +
-    '<div class="glance"><div class="tile lead"><p class="k">Primary</p><p class="v">' + esc(pn) + '</p><p class="p">' + r.primary.pct + "%</p></div>" +
+    '<div class="glance four"><div class="tile lead"><p class="k">Primary</p><p class="v">' + esc(pn) + '</p><p class="p">' + r.primary.pct + "%</p></div>" +
     '<div class="tile"><p class="k">Secondary</p><p class="v">' + esc(sn) + '</p><p class="p">' + r.secondary.pct + "%</p></div>" +
-    '<div class="tile"><p class="k">Room to grow</p><p class="v">' + esc(ln) + '</p><p class="p">' + r.lowest.pct + "%</p></div></div>" + tieNote +
-    '<p class="intro">Everyone uses all seven archetypes at different points across the seasons of their career and life. This report shows which one leads, where it creates bottlenecks, how this person decides and handles change, and who they work well with.</p></div>' +
+    '<div class="tile low"><p class="k">Lowest</p><p class="v">' + esc(ln) + '</p><p class="p">' + r.lowest.pct + "%</p></div>" +
+    '<div class="tile low"><p class="k">Second lowest</p><p class="v">' + esc(nl) + '</p><p class="p">' + r.nextLowest.pct + "%</p></div></div>" + tieNote + "</div>" +
 
-    '<section><hr class="rule"><h2>The seven archetypes</h2>' + archBars + '<p class="note">Each percentage shows how strongly that archetype stands out within their own profile, so it reads as relative strength, not an absolute score. The two brightest bars are the styles they lead with right now.</p></section>' +
+    '<section><hr class="rule"><h2>The 10 minute brief</h2><div class="box hot">' +
+    '<p><b>Who they are:</b> <span class="hl">' + esc(PROFILES[pk].tag) + "</span>. <b>Second gear:</b> " + esc(PROFILES[r.secondary.key].tag) + ".</p>" +
+    '<p><b>Lead question:</b> <span class="hl">' + esc(CC.risk[0]) + "</span></p>" +
+    '<p><b>Their goal, in their words:</b> ' + esc((p.goal || "").trim() || "No goal given.") + "</p>" +
+    "<p><b>Ready to act in 90 days:</b> " + esc(a.sig.readinessLabel) + ". <b>Believes they can change:</b> " + esc(a.sig.growthLabel) + "</p>" +
+    "<p><b>What matters most to them:</b></p>" + li(a.matter) +
+    "<p><b>Where the strain sits now:</b></p><ul>" + a.pressure.map((c) => "<li><b>" + esc(c.q) + "</b> " + esc(c.a) + "</li>").join("") + "</ul></div>" +
+    (a.flags.length || a.pp.length ? "<h3>Flags to explore</h3>" + a.flags.concat(a.pp).map((f) => '<p class="flag">' + esc(f) + "</p>").join("") : "") + "</section>" +
 
-    '<section><hr class="rule"><p class="eyebrow" style="margin-bottom:8px">Primary archetype</p><h2>' + esc(pn) + '</h2><p class="lead-p">' + esc(P.summary) + "</p>" +
-    "<h3>Strengths</h3>" + li(P.strengths) + "<h3>Bottlenecks and opportunities for growth</h3>" + li(P.growth) + showsHtml(pk, true) +
-    '<details class="stall" open><summary><span>Where progress tends to stall<small>Four patterns that shape how ' + esc(pn) + " performs. Tap to open or close.</small></span></summary><div class=\"stall-grid\">" + stall + "</div></details>" +
-    '<div class="box"><h3>How they decide</h3>' + li(P.decide) + "</div>" +
-    '<div class="box"><h3>How they handle change</h3>' + li(P.change) + "</div>" +
-    "<h3>Inner voice</h3><p>Thoughts, feelings and behaviour feed each other. Here is how that loop often runs:</p>" +
-    '<div class="loop"><div><b>Thought</b>' + esc(loop[0]) + "</div><div><b>Feeling</b>" + esc(loop[1]) + "</div><div><b>Behaviour</b>" + esc(loop[2]) + '</div></div><p class="reframe">A reframe to test: ' + esc(loop[3]) + "</p>" +
-    '<div class="box"><h3>What people rarely tell them</h3>' + li(P.rarely) + "</div></section>" +
+    archSection(r.primary, "Primary archetype", true) + archSection(r.secondary, "Secondary archetype", false) +
 
-    '<section><hr class="rule"><p class="eyebrow" style="margin-bottom:8px">Secondary archetype</p><h2>' + esc(sn) + '</h2><p class="lead-p">' + esc(S.summary) + "</p>" +
-    '<div class="box"><h3>' + esc(SHOWS[r.secondary.key].shows[0][0]) + "</h3><p>" + esc(SHOWS[r.secondary.key].shows[0][1]) + "</p></div>" + "<ul><li>Strength: " + esc(S.strengths[0]) + "</li><li>Bottleneck: " + esc(S.growth[0]) + "</li><li>Bottleneck: " + esc(S.growth[1]) + "</li></ul></section>" +
+    '<section><hr class="rule"><h2>Room to grow: the two lowest</h2><p>What is missing here is a blind spot. Raise it as a cost, not a criticism.</p><div class="two">' +
+    [r.lowest, r.nextLowest].map((x) => '<div class="box"><h3>' + esc(x.name) + " (" + x.pct + '%)</h3><p><b>' + esc(PROFILES[x.key].tag) + "</b></p>" + hl(C0[x.key].lack) + "</div>").join("") + "</div></section>" +
 
-    '<section><hr class="rule"><h2>Where their patterns have room</h2><p>' + esc(ln) + " (" + r.lowest.pct + "%) and " + esc(nl) + " (" + r.nextLowest.pct + "%) are the archetypes they use least. These are skills drawn on less often, and they tend to sit where growth for a " + esc(pn.replace("The ", "")) + " leads.</p>" +
-    "<h3>Three experiments for the next two weeks</h3><div class=\"exp\">" + P.exp.map((e) => "<div><b>" + esc(e[0]) + "</b>" + esc(e[1]) + "</div>").join("") + "</div></section>" +
+    '<section><hr class="rule"><h2>Provocative questions</h2><h3>What is at risk if this does not change</h3>' + li(CC.risk.concat(C0[r.secondary.key].risk.slice(0, 1))) +
+    "<h3>What have you lost as a result</h3>" + li(CC.lost.concat(C0[r.secondary.key].lost.slice(0, 1))) +
+    "<h3>Awareness gaps to call out</h3>" + hl(CC.unaware.concat(C0[r.secondary.key].unaware)) +
+    "<h3>Questions to open with</h3>" + li(a.archPrompts) + "</section>" +
 
-    '<section><hr class="rule"><h2>Working with other archetypes</h2><p>As a ' + esc(pn.replace("The ", "")) + ", they work best with some archetypes and meet the most friction with others. Here is who each one is, so they can spot them on their own team and at home.</p>" +
-    "<h3>Who they are most compatible with</h3>" + pairBox(P.pairs, "Works best with", false) +
-    "<h3>Who they clash with most</h3>" + pairBox(P.clashes, "Most friction", true) + "</section>" +
+    '<section><hr class="rule"><h2>How to position private coaching</h2><div class="two"><div class="box hot"><h3>' + esc(pn) + "</h3>" + li(CC.pitch) + '</div><div class="box"><h3>' + esc(sn) + "</h3>" + li(C0[r.secondary.key].pitch) + "</div></div></section>" +
 
-    '<section><hr class="rule"><h2>The seven areas at a glance</h2>' + secBars +
-    '<p class="note">Scores run from 1 to 9 and show how strongly the statements in each area describe them. In the pressure, early patterns and stuck areas, a higher number means the pattern shows up more often.</p>' +
-    "<p>Their strongest area is " + esc(E.SECTIONS[hi].title.toLowerCase()) + ". Their lowest is " + esc(E.SECTIONS[lo].title.toLowerCase()) + ".</p></section>" +
-
-    '<section><hr class="rule"><h2>Reflection answers</h2><p>Not scored. These open the conversation on risk, drivers, reward and recovery.</p>' +
-    "<ul>" + a.choices.map((c) => "<li><b>" + esc(c.q) + "</b> " + esc(c.a) + "</li>").join("") + "</ul>" +
-    (a.flags.length ? "<h3>Worth exploring</h3>" + a.flags.map((f) => '<p class="flag">' + esc(f) + "</p>").join("") : "") + "</section>" +
-
-    '<section><hr class="rule"><h2>Pressure points</h2><p>Where the strain sits right now, in their own selections.</p><ul>' +
-    a.pressure.map((c) => "<li><b>" + esc(c.q) + "</b> " + esc(c.a) + "</li>").join("") + "</ul>" +
-    (a.pp.length ? "<h3>Worth exploring</h3>" + a.pp.map((f) => '<p class="flag">' + esc(f) + "</p>").join("") : "") + "</section>" +
-
-    '<section><hr class="rule"><h2>Trust and integrity</h2><p>Not part of the archetype score. These are conversation prompts, not a verdict on character. Ratings of 3 or lower, and 8 or higher, are shaded as the brightest bars.</p>' +
-    bars(a.trust.map((t) => ({ name: t.short, width: Math.round((t.v / 9) * 100), label: t.v + " of 9", top: t.notable }))) +
-    "<h3>Questions to explore</h3><ul>" + a.trust.map((t) => "<li><b>" + esc(t.short) + ":</b> " + esc(t.prompt) + "</li>").join("") + "</ul></section>" +
-
-    '<section><hr class="rule"><h2>In their words</h2><p class="quote">' + esc((p.goal || "").trim() || "No goal given.") + "</p><ul>" +
-    "<li>Ready to take focused action in the next 90 days: " + esc(a.sig.readinessLabel) + " (" + a.sig.readiness + " of 9)</li>" +
-    "<li>Believes habits and patterns can change with the right support: " + esc(a.sig.growthLabel) + " (" + a.sig.growth + " of 9)</li></ul></section>" +
-
-    '<section><hr class="rule"><h2>For the call</h2><h3>Questions to open the conversation</h3>' + li(a.archPrompts) + '<h3>Statements they rated 8 or 9</h3><p>From the pressure, early patterns and stuck sections. These are good places to start.</p>' + hooksHtml +
-    "<h3>Underlying assumptions to test</h3>" + li(E.STALL[pk].map((s) => s.title + ": " + s.assumption)) +
+    '<section><hr class="rule"><h2>Their answers</h2><h3>Reflections</h3><ul>' + a.choices.map((c) => "<li><b>" + esc(c.q) + "</b> " + esc(c.a) + "</li>").join("") + "</ul>" +
+    "<h3>Trust and integrity: the standouts</h3>" + (notable.length ? "<ul>" + notable.map((t) => "<li><b>" + esc(t.short) + " (" + t.v + " of 9):</b> " + esc(t.prompt) + "</li>").join("") + "</ul>" : "<p>No standout ratings.</p>") +
+    '<h3>Statements they rated 8 or 9</h3>' + hooksHtml +
     '<details class="stall"><summary><span>Full answers<small>All ' + E.QUESTIONS.length + " statements with their responses. Tap to open.</small></span></summary><div class=\"stall-grid\"><div class=\"stall-item\"><ul>" + allAnswers + "</ul></div></div></details></section>" +
 
-    '</main><footer><div class="foot"><span class="n">Legacy Ascend Executive Coaching</span><span class="d"></span><span>Informed by behavioural science, neuroscience and CBT principles</span><span class="d"></span><span>Confidential</span></div>' +
+    '</main><footer><div class="foot"><span class="n">Legacy Ascend Executive Coaching</span><span class="d"></span><span>Informed by neuroscience, behavioural science, and CBT principles</span><span class="d"></span><span>Confidential</span></div>' +
     '<p class="fine">This report is a self-reflection tool for coaching conversations. It is not a clinical evaluation or a medical diagnosis.</p></footer></body></html>';
 }
 
