@@ -49,7 +49,7 @@ em,i{font-style:normal}
   animation:glow 9s ease-in-out infinite;pointer-events:none;
 }
 .stage3d{position:absolute;left:50%;top:44%;width:0;height:0;perspective:1100px;pointer-events:none}
-.orbit{position:absolute;left:-310px;top:-310px;width:620px;height:620px;transform-style:preserve-3d;animation:orbitspin 90s linear infinite}
+.orbit{position:absolute;left:-310px;top:-310px;width:620px;height:620px;transform-style:preserve-3d;animation:orbitspin 74s linear infinite}
 .ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(201,168,76,.55);box-shadow:0 0 26px rgba(201,168,76,.16),inset 0 0 26px rgba(201,168,76,.08)}
 .ring::after{content:"";position:absolute;top:-3.5px;left:calc(50% - 3.5px);width:7px;height:7px;border-radius:50%;background:var(--gold-soft);box-shadow:0 0 12px 2px rgba(228,209,153,.7)}
 .r1{transform:rotateX(72deg)}
@@ -82,6 +82,9 @@ h1 span{display:block;color:var(--gold-soft)}
   box-shadow:0 10px 28px rgba(0,0,0,.3);
   transition:transform .2s ease,background .2s ease,box-shadow .2s ease;
 }
+.btn.shimmer{position:relative;overflow:hidden;isolation:isolate}
+.btn.shimmer::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 0,rgba(255,244,205,.0) 20%,rgba(255,244,205,.75) 50%,rgba(255,244,205,0) 80%,transparent 100%);transform:skewX(-18deg);animation:shimmer 3.4s ease-in-out infinite}
+@keyframes shimmer{0%{left:-60%}22%{left:130%}100%{left:130%}}
 .btn:hover{background:var(--gold-soft);transform:translateY(-2px);box-shadow:0 16px 34px rgba(0,0,0,.4)}
 .btn:disabled{opacity:.6;cursor:default;transform:none;box-shadow:none}
 .btn.ghost{background:transparent;color:var(--gold)}
@@ -239,11 +242,11 @@ select option{background:#0D2E35;color:var(--cream)}
       <p class="eyebrow">Archetype Diagnostic</p>
       <h1>Identify your core archetype.<span>Achieve optimal performance.</span></h1>
       <p class="lede">A structured diagnostic of how you decide, communicate and perform under pressure, and the drivers behind it. Built for founders, executives and senior leaders.</p>
-      <a class="btn" href="#details">Begin the diagnostic</a>
+      <a class="btn shimmer" href="#details">Begin the diagnostic</a>
       <ul class="stats" aria-label="Diagnostic overview">
         <li><b>7</b>Archetypes</li>
         <li><b>75</b>Questions</li>
-        <li><b>12</b>Minutes</li>
+        <li><b>10</b>Minutes</li>
       </ul>
     </div>
   </section>
@@ -269,7 +272,7 @@ select option{background:#0D2E35;color:var(--cream)}
           <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email" required></div>
           <div class="grid2">
             <div class="field"><label for="phone">Phone <span class="opt-tag">(optional)</span></label><input type="tel" id="phone" name="phone" autocomplete="tel"></div>
-            <div class="field"><label for="country">Country</label><select id="country" name="country" autocomplete="country-name" required><option value="">Select your country</option></select></div>
+            <div class="field"><label for="country">Country</label><select id="country" name="country" autocomplete="country-name" required><option value="">Select your location</option></select></div>
           </div>
           <div class="hp" aria-hidden="true"><label for="website">Leave this field empty</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
           <div class="check">
@@ -277,7 +280,7 @@ select option{background:#0D2E35;color:var(--cream)}
             <label for="consent" style="font-weight:400;letter-spacing:0;margin:0;color:var(--muted)">I understand my responses will be shared with Legacy Ascend Executive Coaching and used to prepare for a conversation with me. My information is kept confidential.</label>
           </div>
           <p class="err" id="details-err" role="alert"></p>
-          <button class="btn" type="submit">Start the diagnostic</button>
+          <button class="btn shimmer" type="submit">Begin</button>
         </form>
       </div>
     </div>
@@ -309,7 +312,7 @@ select option{background:#0D2E35;color:var(--cream)}
 
 <footer>
   <div class="foot-line"><span class="name">Legacy Ascend Executive Coaching</span></div>
-  <p class="foot-meta"><span>Informed by behavioural science, neuroscience and CBT principles</span><span class="tail"><span class="bar">|</span><span>Confidential</span></span></p>
+  <p class="foot-meta"><span>Informed by neuroscience, behavioural science, and CBT principles</span><span class="tail"><span class="bar">|</span><span>Confidential</span></span></p>
   <p class="foot-note">This is a self-reflection tool for coaching conversations. It is not a clinical evaluation or a medical diagnosis.</p>
 </footer>
 
@@ -366,7 +369,7 @@ select option{background:#0D2E35;color:var(--cream)}
     if (f.website.value) { return; }
     if (!first || !last) { err.textContent = "Please enter your first and last name."; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Please enter a valid email address."; return; }
-    if (!f.country.value || COUNTRIES.indexOf(f.country.value) < 0) { err.textContent = "Please select your country."; return; }
+    if (!f.country.value || COUNTRIES.indexOf(f.country.value) < 0) { err.textContent = "Please select your location."; return; }
     if (!f.consent.checked) { err.textContent = "Please tick the box to continue."; return; }
     err.textContent = "";
     state.details = { first:first, last:last, email:email, phone:f.phone.value.trim(), country:f.country.value };
