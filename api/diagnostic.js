@@ -24,9 +24,10 @@ function validate(b) {
   if (!b || typeof b !== "object") return null;
   const p = {
     first: clean(str(b.first, 80)), last: clean(str(b.last, 80)), email: clean(str(b.email, 160)),
-    phone: clean(str(b.phone, 40)), city: clean(str(b.city, 80)), goal: str(b.goal, 600),
+    phone: clean(str(b.phone, 40)), country: E.COUNTRIES.indexOf(str(b.country, 80)) >= 0 ? str(b.country, 80) : "", goal: str(b.goal, 600),
     minutes: int(b.minutes, 0, 600) ? b.minutes : 1,
   };
+  if (!p.country) return null;
   if (!p.first || !p.last || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) return null;
   if (!Array.isArray(b.answers) || b.answers.length !== E.QUESTIONS.length || !b.answers.every((v) => int(v, 1, E.SCALE_MAX))) return null;
   p.answers = b.answers;
@@ -84,7 +85,7 @@ module.exports = async function handler(req, res) {
     try {
       const rr = E.computeResults(p.answers);
       await fetch(hook, { method: "POST", headers: { "Content-Type": "text/plain" }, redirect: "follow", signal: AbortSignal.timeout(6000),
-        body: JSON.stringify({ secret: process.env.SHEET_SECRET || "", date: new Date().toISOString(), first: p.first, last: p.last, email: p.email, phone: p.phone, city: p.city, primary: rr.primary.name, secondary: rr.secondary.name }) });
+        body: JSON.stringify({ secret: process.env.SHEET_SECRET || "", date: new Date().toISOString(), first: p.first, last: p.last, email: p.email, phone: p.phone, country: p.country, primary: rr.primary.name, secondary: rr.secondary.name }) });
     } catch (e) { console.error("Sheet log failed", e); }
   }
   return res.status(200).json({ ok: true });

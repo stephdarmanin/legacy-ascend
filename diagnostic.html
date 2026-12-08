@@ -38,7 +38,7 @@ em,i{font-style:normal}
 .top{padding:26px 24px 0;text-align:center}
 .lockup{display:inline-flex;align-items:center;gap:14px;text-decoration:none}
 .lockup img{height:56px;width:56px;display:block}
-.brand{font-family:var(--serif);font-size:30px;font-weight:600;color:var(--gold);line-height:34px;text-align:left;display:block}
+.brand{font-family:var(--serif);font-size:30px;font-weight:600;color:var(--gold);line-height:34px;text-align:center;display:block}
 .brand small{display:block;font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.28em;color:var(--cream);opacity:.8;margin-top:4px;line-height:18px}
 
 /* hero */
@@ -107,12 +107,12 @@ h2{font-family:var(--serif);font-weight:500;font-size:clamp(30px,4.6vw,42px);lin
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 label{display:block;font-size:13px;font-weight:500;letter-spacing:.04em;margin:0 0 8px;color:var(--cream)}
 label .opt-tag{color:var(--muted);font-weight:400}
-input[type=text],input[type=email],input[type=tel],textarea{
+input[type=text],input[type=email],input[type=tel],select,textarea{
   width:100%;font-family:var(--sans);font-size:16px;color:var(--cream);background:rgba(7,29,35,.7);
   border:1px solid rgba(245,240,232,.25);border-radius:2px;padding:14px 16px;outline:none;
 }
 textarea{min-height:110px;resize:vertical}
-input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.18)}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.18)}
 .field{margin-bottom:18px}
 .check{display:flex;gap:12px;align-items:flex-start;margin:6px 0 26px;font-size:14px;color:var(--muted)}
 .check input{margin-top:4px;accent-color:var(--gold);width:18px;height:18px;flex:none}
@@ -184,6 +184,8 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
 .foot-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 22px;font-size:13px;color:var(--muted)}
 .foot-line .name{font-family:var(--serif);font-size:20px;color:var(--gold);font-weight:600}
 .foot-line .div{width:1px;height:20px;background:var(--line)}
+.field select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+select option{background:#0D2E35;color:var(--cream)}
 .foot-meta{margin:10px 0 0;font-size:13px;color:var(--muted);white-space:nowrap}
 .foot-meta .bar{margin:0 12px;color:var(--gold)}
 .foot-meta .tail{white-space:nowrap}
@@ -251,7 +253,7 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
       <hr class="rule">
       <h2>About this diagnostic</h2>
       <p>High performers are rarely short of capability. What limits them is a set of patterns they have stopped noticing: how they decide under pressure, what they protect, and what they are optimising for. This diagnostic maps those patterns across seven archetypes and identifies where your approach delivers and where it constrains you.</p>
-      <p>There are no right or wrong answers. Respond on instinct and describe how you operate now, not how you would like to. Your results become the basis for a focused conversation about your goals and the most direct route to them.</p>
+      <p>There are no right or wrong answers. Respond on instinct and describe <strong>how you operate now</strong>, not how you would like to. Your results become the basis for a focused conversation about your goals and the most direct route to them.</p>
     </div>
   </section>
 
@@ -267,7 +269,7 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
           <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email" required></div>
           <div class="grid2">
             <div class="field"><label for="phone">Phone <span class="opt-tag">(optional)</span></label><input type="tel" id="phone" name="phone" autocomplete="tel"></div>
-            <div class="field"><label for="city">City or location <span class="opt-tag">(optional)</span></label><input type="text" id="city" name="city" autocomplete="address-level2"></div>
+            <div class="field"><label for="country">Country</label><select id="country" name="country" autocomplete="country-name" required><option value="">Select your country</option></select></div>
           </div>
           <div class="hp" aria-hidden="true"><label for="website">Leave this field empty</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
           <div class="check">
@@ -333,6 +335,7 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
   var FLOW = buildFlow();
   var CHOICE = {}; CHOICES.forEach(function(c){ CHOICE[c.key] = c; });
   var initC = {}, initCR = {}; CHOICES.forEach(function(c){ initC[c.key] = 0; initCR[c.key] = false; });
+  (function(){ var sel = document.getElementById("country"); COUNTRIES.forEach(function(c){ var o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); }); })();
   var state = { details:null, answers:new Array(TOTAL).fill(0), reworded:new Array(TOTAL).fill(false),
                 closing:{ readiness:0, growth:0 }, choices:initC, choiceReworded:initCR, view:"q", closingReworded:{ readiness:false, growth:false },
                 goal:"", pos:0, seen:{}, startedAt:0, advancing:false };
@@ -363,9 +366,10 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
     if (f.website.value) { return; }
     if (!first || !last) { err.textContent = "Please enter your first and last name."; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Please enter a valid email address."; return; }
+    if (!f.country.value || COUNTRIES.indexOf(f.country.value) < 0) { err.textContent = "Please select your country."; return; }
     if (!f.consent.checked) { err.textContent = "Please tick the box to continue."; return; }
     err.textContent = "";
-    state.details = { first:first, last:last, email:email, phone:f.phone.value.trim(), city:f.city.value.trim() };
+    state.details = { first:first, last:last, email:email, phone:f.phone.value.trim(), country:f.country.value };
     state.startedAt = Date.now();
     show("#quiz");
     render(0);
@@ -588,7 +592,7 @@ footer{margin-top:auto;border-top:1px solid var(--line);padding:26px 24px 30px;t
   function sendResults(btn, err){
     var d = state.details;
     var payload = {
-      first:d.first, last:d.last, email:d.email, phone:d.phone, city:d.city,
+      first:d.first, last:d.last, email:d.email, phone:d.phone, country:d.country,
       answers:state.answers, reworded:state.reworded,
       choices:state.choices, choiceReworded:state.choiceReworded,
       closing:state.closing, closingReworded:state.closingReworded,

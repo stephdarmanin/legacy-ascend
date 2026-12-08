@@ -14,7 +14,7 @@ function buildCsv(p) {
   const rows = [];
   const add = (k, v, x, y) => rows.push([k, v, x === undefined ? "" : x, y === undefined ? "" : y]);
   rows.push(["SNAPSHOT", "", "", ""]);
-  add("Name", p.first + " " + p.last); add("Email", p.email); add("Phone", p.phone || ""); add("Location", p.city || "");
+  add("Name", p.first + " " + p.last); add("Email", p.email); add("Phone", p.phone || ""); add("Country", p.country || "");
   add("Completed (Sydney)", a.now.date + " at " + a.now.time); add("Minutes taken", p.minutes);
   add("Primary archetype", r.primary.name + " (" + r.primary.pct + "%)");
   add("Secondary archetype", r.secondary.name + " (" + r.secondary.pct + "%)");

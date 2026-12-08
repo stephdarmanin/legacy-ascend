@@ -44,110 +44,110 @@ function scaleLabel(v){ return v + " of " + SCALE_MAX; }
    0 catalyst, 1 maestro, 2 sensei, 3 visionary, 4 architect, 5 grandmaster, 6 anchor */
 var BASE = [
   /* Section 1: How you decide */
-  [0,"I make decisions quickly and adjust once I am moving.",
-     "I decide fast and correct course along the way."],
-  [3,"I am drawn to bold options that most people would call a risk.",
-     "I tend to back the ambitious choice that others see as too risky."],
-  [6,"I prefer to rely on approaches that have already proven to work.",
-     "I tend to choose methods with a track record."],
-  [2,"I weigh the impact on people before I consider the numbers.",
-     "The effect on people comes first when I weigh a decision, ahead of the figures."],
-  [5,"Before I make a move, I consider who holds influence and how the timing will play out.",
-     "Before acting, I think through who has influence and what the right moment is."],
-  [1,"I test an idea on the room before I commit, and the reaction shapes my decision.",
-     "I float an idea with people first, and how they respond shapes what I decide."],
-  [4,"I want the evidence in front of me before I commit to a significant decision.",
-     "I need to see the data before I make a major commitment."],
+  [0,"I would rather make the call now and correct it later than wait for certainty.",
+     "I decide first and refine afterwards, because waiting for certainty costs more than a correction."],
+  [3,"I back the option that most of my peers would call too ambitious.",
+     "I tend to choose the ambitious path that colleagues regard as over-reaching."],
+  [6,"I trust a method that has worked repeatedly over a new approach that might work better.",
+     "I rely on approaches with a proven record before I try something untested that may be better."],
+  [2,"Before I look at the numbers, I ask what a decision will mean for the people affected.",
+     "When I make a decision, I consider its effect on people first and the figures second."],
+  [5,"Before any significant move, I map who holds influence and when the moment is right.",
+     "I work out who has influence and what the right timing is before I make a significant move."],
+  [1,"I take an idea to the room before I commit, and the room's energy shapes my decision.",
+     "I test ideas with the people around me before I commit, and their reaction guides my choice."],
+  [4,"I do not commit to a major decision until I have seen the evidence behind it.",
+     "I need to see the supporting evidence before I commit to anything significant."],
   /* Section 2: How you communicate and connect */
-  [1,"I naturally adjust my energy and message to suit whoever is in the room.",
-     "I read the room and shift how I speak to match it."],
-  [4,"I prefer to explain my reasoning step by step so it can be tested.",
-     "I like to lay out my logic in order so others can check it."],
-  [0,"I get straight to the point, even when the message is uncomfortable.",
-     "I say what needs saying directly, even when it is hard to hear."],
-  [3,"I find it easy to describe a future that other people want to be part of.",
-     "I can paint a picture of what is possible that others get excited about."],
-  [6,"I contribute when invited, and I am more comfortable listening than leading the discussion.",
-     "I speak up when asked, and I would rather listen than drive the conversation."],
-  [2,"People often tell me things they do not tell others.",
-     "Others tend to confide in me more than they confide in most people."],
-  [5,"I am selective about what I share and when I share it.",
-     "I choose carefully which information to share, and at what moment."],
+  [1,"I feel a room shift and adjust my energy so that I bring it with me.",
+     "I sense the mood in a room and change my energy to take people with me."],
+  [4,"I explain my reasoning in sequence so that others can test every step.",
+     "I walk through my logic in order so that anyone can check each step."],
+  [0,"I say the hard thing plainly, even when it will cost me goodwill in the moment.",
+     "I speak plainly on difficult matters, even if it costs me goodwill at that moment."],
+  [3,"I describe a future so vividly that other people want to build it with me.",
+     "I can paint a future so clearly that others want to help create it."],
+  [6,"I contribute when asked, and I am more comfortable steadying a discussion than leading it.",
+     "I speak when invited, and I am more at ease steadying a conversation than leading it."],
+  [2,"People bring me what they would not bring to others, and I make time for it.",
+     "People confide in me what they would not tell others, and I give that time."],
+  [5,"I decide deliberately what to share and when, and I rarely show my full hand.",
+     "I am deliberate about what I disclose and when, and I seldom reveal everything."],
   /* Section 3: How you perform under pressure */
-  [2,"Under pressure, I take on extra to protect the people around me.",
-     "When stakes rise, I pick up additional load so others are shielded."],
-  [5,"Under pressure, I step back and watch how the situation develops before I act.",
-     "When stakes are high, I hold back and observe how things unfold."],
-  [1,"When things get tense, I use humour or charm to keep the mood up.",
-     "In a tense moment, I try to lift the energy with charm or humour."],
-  [4,"Under pressure, I slow down and go back over the details.",
-     "When the stakes go up, I slow right down and recheck everything."],
-  [0,"When pressure rises, I take control and push the pace.",
-     "Under pressure, I take charge and move faster."],
-  [3,"When pressure rises, my mind turns to a new direction or a fresh option.",
-     "Under strain, I start thinking about a different approach."],
-  [6,"When pressure rises, I fall back on routine and the process I trust.",
-     "Under strain, I rely on familiar routines and established process."],
+  [2,"Under pressure, I absorb extra load so that my people are protected.",
+     "When stakes rise, I carry additional load so the people around me are shielded."],
+  [5,"Under pressure, I step back, observe, and wait for the right moment to move.",
+     "When stakes rise, I step back, observe, and wait for the right moment to act."],
+  [1,"When a meeting turns tense, I use humour or warmth to lift the mood.",
+     "When a meeting becomes tense, I lift the mood with humour or warmth."],
+  [4,"Under pressure, I slow down and re-verify the detail before anything leaves my hands.",
+     "When stakes rise, I slow down and recheck the detail before anything goes out."],
+  [0,"Under pressure, I take control and raise the pace.",
+     "When stakes rise, I take charge and quicken the pace."],
+  [3,"Under pressure, my mind opens to a different path or a fresh option.",
+     "When stakes rise, my thinking opens to a different route or a new option."],
+  [6,"Under pressure, I return to routine and the process I trust.",
+     "When stakes rise, I go back to the routine and the process I rely on."],
   /* Section 4: Where your patterns started */
-  [3,"I was the one with the ideas growing up, and being seen that way still matters to me.",
-     "As a young person I was known for my ideas, and that reputation still matters to me."],
-  [6,"I learned early that being dependable was how I earned trust, and I still hold myself to it.",
-     "Early in life I found that reliability earned trust, and I still hold that standard."],
-  [2,"I learned early that looking after others was how I earned my place.",
-     "From an early age, caring for others was how I found my place."],
-  [5,"I learned early that it pays to understand how a situation works before acting in it.",
-     "From early on I saw the value in reading a situation before stepping into it."],
-  [1,"I learned early that being liked by the room opens doors, and I still notice how I land.",
-     "Growing up, I saw that being well liked created opportunities, and I still pay attention to the impression I make."],
-  [4,"I learned early that getting it right mattered more than getting it done fast, and I still check twice.",
-     "Early on I took on board that accuracy mattered more than speed, and I still double-check my work."],
-  [0,"I learned early that results earn respect, and I still measure myself that way.",
-     "From a young age I saw that achievement earned respect, and I still judge myself by results."],
+  [3,"I was the one with the ideas growing up, and being seen as original still matters to me.",
+     "I was the person with the ideas growing up, and being seen as original still matters to me."],
+  [6,"I learned early that being reliable was how I earned trust, and I hold myself to that standard now.",
+     "Early in life I learned that reliability earned trust, and I hold that standard today."],
+  [2,"I learned early that looking after others was how I earned my place, and I still do it first.",
+     "Early in life I learned that caring for others earned me a place, and I still put it first."],
+  [5,"I learned early that reading a situation before entering it protects me, and I still do.",
+     "Early in life I learned that reading a situation before stepping in protected me, and I still do."],
+  [1,"I learned early that being liked opens doors, and I still monitor how I land.",
+     "Early in life I learned that being liked opened doors, and I still watch how I come across."],
+  [4,"I learned early that being right mattered more than being quick, and I still check twice.",
+     "Early in life I learned that accuracy counted for more than speed, and I still check twice."],
+  [0,"I learned early that results earn respect, and I still measure myself by them.",
+     "Early in life I learned that results earned respect, and I still judge myself by them."],
   /* Section 5: Where you get stuck */
-  [4,"I delay decisions or releases while I wait for more information or a better result.",
-     "I hold off on deciding or delivering until I feel more certain or have it more polished."],
-  [0,"I find it hard to step back and let others lead, even when I know I should.",
-     "Even when I know I should, I struggle to hand over the lead."],
-  [3,"I often have several initiatives open at once and struggle to close them.",
-     "I tend to have many projects in progress and find it hard to finish them."],
-  [6,"I stay with a way of working longer than I should, even when conditions have changed.",
-     "I keep to familiar methods even after the situation has moved on."],
-  [2,"I say yes to requests even when my own workload is already full.",
-     "I agree to more even when I do not have the capacity."],
+  [4,"I hold decisions or releases back while I wait for more information or a better result.",
+     "I delay a decision or a release until I have more information or a better result."],
+  [0,"I find it hard to hand over control, even when I know the team would do it well.",
+     "Even when the team would do it well, I find it hard to let go of control."],
+  [3,"I keep several initiatives open at once and struggle to bring them to a close.",
+     "I have several initiatives running together and find it difficult to complete them."],
+  [6,"I stay with a way of working longer than I should after conditions have changed.",
+     "After conditions have changed, I stay with my usual way of working for too long."],
+  [2,"I say yes to people when my own capacity is already full.",
+     "I agree to requests even when I am already at capacity."],
   [5,"I find it hard to show my full thinking, even to people I trust.",
-     "Even with people I trust, I find it difficult to share all of my reasoning."],
-  [1,"I can soften a hard message until it stops making its point.",
-     "I tend to cushion difficult messages until they lose their impact."],
+     "I find it hard to reveal my whole line of thinking, even to people I trust."],
+  [1,"I soften a hard message until it no longer makes its point.",
+     "I cushion a hard message until it loses its point."],
   /* Section 6: How you perform at your best */
-  [5,"I enjoy working out how to bring the right people and resources together at the right time.",
-     "I like figuring out how to align the right people and resources at just the right moment."],
-  [1,"I get energy from presenting, persuading or leading a group.",
-     "Presenting, persuading or leading a group gives me energy."],
-  [4,"I find real satisfaction in a well-designed system that works as intended.",
-     "A well-built system working exactly as designed gives me real satisfaction."],
-  [0,"I do my best work when there is a clear target and room to move fast.",
-     "I perform best with a defined goal and the freedom to move quickly."],
-  [3,"I do my best work when I am building something new, with room to explore.",
-     "I do best when creating something new and having space to experiment."],
-  [6,"I do my best work in a stable environment where I know what is expected of me.",
-     "I perform best when the environment is stable and expectations are clear."],
-  [2,"I get the most satisfaction from watching someone I have developed succeed.",
-     "Nothing satisfies me more than seeing someone I have helped develop succeed."],
-  /* Section 7: Belonging and purpose */
+  [5,"I enjoy aligning the right people, resources and timing so that a move lands.",
+     "I like lining up the right people, resources and timing so that a move succeeds."],
+  [1,"Presenting, persuading and leading a group gives me energy rather than costing me it.",
+     "Presenting, persuading and leading a group give me energy and do not drain it."],
+  [4,"A well-designed system running exactly as intended gives me deep satisfaction.",
+     "I take deep satisfaction when a well-designed system runs exactly as intended."],
+  [0,"I do my best work with a clear, measurable target and room to move fast.",
+     "I work best with a clear, measurable target and the freedom to move quickly."],
+  [3,"I do my best work when I am building something that does not yet exist.",
+     "I work best when I am building something that does not yet exist."],
+  [6,"I do my best work in a stable environment where expectations are clear.",
+     "I work best in a stable setting where I know what is expected of me."],
+  [2,"Watching someone I have developed outgrow what I taught them is my greatest satisfaction.",
+     "My greatest satisfaction is seeing someone I developed go beyond what I taught them."],
+  /* Section 7: What aligns you */
   [6,"I feel most aligned when I am a dependable part of something that lasts.",
-     "I feel most connected when I am a reliable part of something enduring."],
-  [2,"I feel most aligned when my work makes a difference to individual people.",
-     "My work feels most purposeful when it helps specific people."],
-  [5,"I feel most aligned when I am in a position to shape outcomes that matter.",
-     "I feel most connected to my purpose when I am placed to influence results that matter."],
-  [1,"I feel most connected to my work when people respond to it with energy.",
-     "I feel closest to my work when others react to it with enthusiasm."],
-  [4,"I feel most aligned when my work stands up to scrutiny and lasts.",
-     "My work feels purposeful when it holds up under close examination and endures."],
-  [0,"I feel most aligned with my purpose when I am achieving something measurable.",
-     "My sense of purpose is strongest when I am delivering something measurable."],
+     "I feel most aligned when I am a reliable part of something that endures."],
+  [2,"I feel most aligned when my work changes things for individual people.",
+     "I feel most aligned when my work makes a difference to individual people."],
+  [5,"I feel most aligned when I am positioned to shape outcomes that matter.",
+     "I feel most aligned when I am placed to shape outcomes that matter."],
+  [1,"I feel most aligned when people respond to my work with visible energy.",
+     "I feel most aligned when people respond to my work with visible energy."],
+  [4,"I feel most aligned when my work withstands scrutiny and endures.",
+     "I feel most aligned when my work stands up to scrutiny and lasts."],
+  [0,"I feel most aligned when I am achieving something I can measure.",
+     "I feel most aligned when I am achieving something measurable."],
   [3,"I feel most aligned when my work is moving towards something bigger than today's tasks.",
-     "I feel at my best when my work is heading towards a larger picture than the daily list."]
+     "I feel most aligned when my work is heading towards something larger than the daily list."]
 ];
 
 /* One reverse scored statement per section, one per archetype. Agreeing lowers that archetype's score.
@@ -623,12 +623,21 @@ function computeResults(answers){
     sums[q[0]] += v; counts[q[0]] += 1;
     secSums[sectionOf(i)] += v;
   });
+  /* raw: 0 to 100 from the answers. pct: relative strength within the person's own profile (a logistic stretch around their
+     own average), so a profile with real differences reads as clearly as it is, and a flat profile stays flat. */
+  var raws = ARCHETYPES.map(function(a, i){ return ((sums[i] - counts[i]) / (counts[i] * (SCALE_MAX - 1))) * 100; });
+  var mean = raws.reduce(function(x, y){ return x + y; }, 0) / raws.length;
+  var sd = Math.sqrt(raws.reduce(function(x, y){ return x + (y - mean) * (y - mean); }, 0) / raws.length);
+  var spread = Math.max(sd, 9);
   var scores = ARCHETYPES.map(function(a, i){
-    var min = counts[i], range = counts[i] * (SCALE_MAX - 1);
-    return { key:a.key, name:a.name, index:i, sum:sums[i], pct:Math.round(((sums[i] - min) / range) * 100) };
+    var rel = 100 / (1 + Math.exp(-2 * ((raws[i] - mean) / spread)));
+    return { key:a.key, name:a.name, index:i, sum:sums[i], raw:Math.round(raws[i]), pct:Math.max(3, Math.min(97, Math.round(rel))) };
   });
+  /* Ties are rare on a 9 point scale. When they happen, the order is rotated by a value taken from the answers themselves
+     so that no archetype is favoured by its position in the list. */
+  var rot = answers.reduce(function(x, y){ return x + y; }, 0) % ARCHETYPES.length;
   var ranking = scores.slice().sort(function(x, y){
-    return (y.sum - x.sum) || (x.index - y.index);
+    return (y.sum - x.sum) || (((x.index + rot) % ARCHETYPES.length) - ((y.index + rot) % ARCHETYPES.length));
   });
   var n = ranking.length;
   var sectionMeans = secSums.map(function(s){ return Math.round((s / PER_SECTION) * 10) / 10; });
@@ -648,6 +657,9 @@ function computeResults(answers){
   };
 }
 
+/* The 193 United Nations member states, spelled as the UN lists them. */
+var COUNTRIES = ["Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia (Plurinational State of)", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei Darussalam", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica", "Côte d'Ivoire", "Croatia", "Cuba", "Cyprus", "Czechia", "Democratic People's Republic of Korea", "Democratic Republic of the Congo", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran (Islamic Republic of)", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan", "Lao People's Democratic Republic", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia (Federated States of)", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands (Kingdom of the)", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Republic of Korea", "Republic of Moldova", "Romania", "Russian Federation", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syrian Arab Republic", "Tajikistan", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Türkiye", "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom of Great Britain and Northern Ireland", "United Republic of Tanzania", "United States of America", "Uruguay", "Uzbekistan", "Vanuatu", "Venezuela (Bolivarian Republic of)", "Viet Nam", "Yemen", "Zambia", "Zimbabwe"];
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { ARCHETYPES:ARCHETYPES, SECTIONS:SECTIONS, SCALE_MAX:SCALE_MAX, SCALE_ENDS:SCALE_ENDS, scaleLabel:scaleLabel, QUESTIONS:QUESTIONS, CLOSING:CLOSING, STALL:STALL, CHOICES:CHOICES, buildFlow:buildFlow, sectionOf:sectionOf, computeResults:computeResults, PER_SECTION:PER_SECTION, TOTAL:TOTAL, TOTAL_STEPS:TOTAL_STEPS };
+  module.exports = { COUNTRIES:COUNTRIES, ARCHETYPES:ARCHETYPES, SECTIONS:SECTIONS, SCALE_MAX:SCALE_MAX, SCALE_ENDS:SCALE_ENDS, scaleLabel:scaleLabel, QUESTIONS:QUESTIONS, CLOSING:CLOSING, STALL:STALL, CHOICES:CHOICES, buildFlow:buildFlow, sectionOf:sectionOf, computeResults:computeResults, PER_SECTION:PER_SECTION, TOTAL:TOTAL, TOTAL_STEPS:TOTAL_STEPS };
 }
