@@ -62,6 +62,8 @@ function analyse(p) {
   return { r, prof, hooks, choices, pressure, pp, trust, matter, flags, sig, now, archPrompts: PR.arch[r.primary.key], primary: PROFILES[r.primary.key], secondary: PROFILES[r.secondary.key] };
 }
 
+const SHOWS = require("./_shows.js");
+const showsHtml = (k, withOpps) => "<h3>How this shows up</h3>" + SHOWS[k].shows.map((x) => '<div class="box"><h3>' + esc(x[0]) + "</h3><p>" + esc(x[1]) + "</p></div>").join("") + (withOpps ? "<h3>Where the opportunity sits</h3>" + SHOWS[k].opps.map((x) => '<div class="box"><h3>' + esc(x[0]) + "</h3><p>" + esc(x[1]) + "</p></div>").join("") : "");
 const li = (arr) => "<ul>" + arr.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>";
 
 function bars(items) {
@@ -102,16 +104,16 @@ function buildReportHtml(p) {
 
     '<div class="cover"><p class="eyebrow">Archetype Diagnostic Report</p><h1>' + name + "</h1>" +
     '<p class="prepared">Completed ' + a.now.date + " at " + a.now.time + " Sydney time (" + p.minutes + " min)</p>" +
-    '<p class="contact">' + esc(p.email) + (p.phone ? " &middot; " + esc(p.phone) : "") + (p.city ? " &middot; " + esc(p.city) : "") + "</p>" +
+    '<p class="contact">' + esc(p.email) + (p.phone ? " &middot; " + esc(p.phone) : "") + (p.country ? " &middot; " + esc(p.country) : "") + "</p>" +
     '<div class="glance"><div class="tile lead"><p class="k">Primary</p><p class="v">' + esc(pn) + '</p><p class="p">' + r.primary.pct + "%</p></div>" +
     '<div class="tile"><p class="k">Secondary</p><p class="v">' + esc(sn) + '</p><p class="p">' + r.secondary.pct + "%</p></div>" +
     '<div class="tile"><p class="k">Room to grow</p><p class="v">' + esc(ln) + '</p><p class="p">' + r.lowest.pct + "%</p></div></div>" + tieNote +
     '<p class="intro">Everyone uses all seven archetypes at different points across the seasons of their career and life. This report shows which one leads, where it creates bottlenecks, how this person decides and handles change, and who they work well with.</p></div>' +
 
-    '<section><hr class="rule"><h2>The seven archetypes</h2>' + archBars + '<p class="note">Each percentage shows how strongly that archetype describes them, from 0 to 100. The two brightest bars are the styles they lead with right now.</p></section>' +
+    '<section><hr class="rule"><h2>The seven archetypes</h2>' + archBars + '<p class="note">Each percentage shows how strongly that archetype stands out within their own profile, so it reads as relative strength, not an absolute score. The two brightest bars are the styles they lead with right now.</p></section>' +
 
     '<section><hr class="rule"><p class="eyebrow" style="margin-bottom:8px">Primary archetype</p><h2>' + esc(pn) + '</h2><p class="lead-p">' + esc(P.summary) + "</p>" +
-    "<h3>Strengths</h3>" + li(P.strengths) + "<h3>Bottlenecks and opportunities for growth</h3>" + li(P.growth) +
+    "<h3>Strengths</h3>" + li(P.strengths) + "<h3>Bottlenecks and opportunities for growth</h3>" + li(P.growth) + showsHtml(pk, true) +
     '<details class="stall" open><summary><span>Where progress tends to stall<small>Four patterns that shape how ' + esc(pn) + " performs. Tap to open or close.</small></span></summary><div class=\"stall-grid\">" + stall + "</div></details>" +
     '<div class="box"><h3>How they decide</h3>' + li(P.decide) + "</div>" +
     '<div class="box"><h3>How they handle change</h3>' + li(P.change) + "</div>" +
@@ -120,7 +122,7 @@ function buildReportHtml(p) {
     '<div class="box"><h3>What people rarely tell them</h3>' + li(P.rarely) + "</div></section>" +
 
     '<section><hr class="rule"><p class="eyebrow" style="margin-bottom:8px">Secondary archetype</p><h2>' + esc(sn) + '</h2><p class="lead-p">' + esc(S.summary) + "</p>" +
-    "<ul><li>Strength: " + esc(S.strengths[0]) + "</li><li>Bottleneck: " + esc(S.growth[0]) + "</li><li>Bottleneck: " + esc(S.growth[1]) + "</li></ul></section>" +
+    '<div class="box"><h3>' + esc(SHOWS[r.secondary.key].shows[0][0]) + "</h3><p>" + esc(SHOWS[r.secondary.key].shows[0][1]) + "</p></div>" + "<ul><li>Strength: " + esc(S.strengths[0]) + "</li><li>Bottleneck: " + esc(S.growth[0]) + "</li><li>Bottleneck: " + esc(S.growth[1]) + "</li></ul></section>" +
 
     '<section><hr class="rule"><h2>Where their patterns have room</h2><p>' + esc(ln) + " (" + r.lowest.pct + "%) and " + esc(nl) + " (" + r.nextLowest.pct + "%) are the archetypes they use least. These are skills drawn on less often, and they tend to sit where growth for a " + esc(pn.replace("The ", "")) + " leads.</p>" +
     "<h3>Three experiments for the next two weeks</h3><div class=\"exp\">" + P.exp.map((e) => "<div><b>" + esc(e[0]) + "</b>" + esc(e[1]) + "</div>").join("") + "</div></section>" +
@@ -162,7 +164,7 @@ function buildEmailText(p) {
   const a = analyse(p), r = a.r, P = a.primary;
   const L = [];
   L.push("Archetype Diagnostic: " + p.first + " " + p.last);
-  L.push("Email: " + p.email); L.push("Phone: " + (p.phone || "not provided")); L.push("Location: " + (p.city || "not provided"));
+  L.push("Email: " + p.email); L.push("Phone: " + (p.phone || "not provided")); L.push("Country: " + (p.country || "not provided"));
   L.push("Completed: " + a.now.date + " at " + a.now.time + " Sydney time (" + p.minutes + " min)");
   L.push("");
   L.push("Primary: " + r.primary.name + " (" + r.primary.pct + "%)" + (r.tieAtTop ? " - tied with " + r.secondary.name : ""));
@@ -204,7 +206,7 @@ function buildEmailHtml(p) {
   return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#222;max-width:680px;margin:0 auto;padding:18px">' +
     '<p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#C9A84C;margin:0">Legacy Ascend Executive Coaching</p>' +
     '<h1 style="font-family:Georgia,serif;font-size:28px;color:#0D2E35;margin:6px 0 4px">' + esc(p.first + " " + p.last) + "</h1>" +
-    '<p style="margin:0 0 4px;color:#555">' + esc(p.email) + (p.phone ? " | " + esc(p.phone) : "") + (p.city ? " | " + esc(p.city) : "") + "</p>" +
+    '<p style="margin:0 0 4px;color:#555">' + esc(p.email) + (p.phone ? " | " + esc(p.phone) : "") + (p.country ? " | " + esc(p.country) : "") + "</p>" +
     '<p style="margin:0 0 16px;color:#555">Completed ' + a.now.date + " at " + a.now.time + " Sydney time (" + p.minutes + " min)</p>" +
     '<table role="presentation" width="100%" cellspacing="6" cellpadding="0" style="border-collapse:separate"><tr>' + tile("Primary", r.primary.name, r.primary.pct, true) + tile("Secondary", r.secondary.name, r.secondary.pct) + tile("Room to grow", r.lowest.name, r.lowest.pct) + "</tr></table>" +
     (r.tieAtTop ? pp("Primary and secondary are tied. Worth exploring both.") : "") +

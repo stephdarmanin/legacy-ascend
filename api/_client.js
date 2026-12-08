@@ -19,7 +19,7 @@ body{margin:0;background:radial-gradient(ellipse 80% 700px at 50% 0,#1a5563 0,rg
 .wrap{max-width:980px;margin:0 auto;padding:0 24px}
 .top{padding:34px 0 8px;display:flex;justify-content:center}
 .lockup{display:flex;align-items:center;gap:14px}.lockup img{height:56px;width:56px}
-.brand{font-family:var(--serif);font-weight:600;font-size:30px;line-height:34px;color:var(--gold)}.brand small{display:block;font:500 11px/18px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--soft);margin-top:4px}
+.brand{text-align:center;font-family:var(--serif);font-weight:600;font-size:30px;line-height:34px;color:var(--gold)}.brand small{display:block;font:500 11px/18px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--soft);margin-top:4px}
 .hero{text-align:center;padding:54px 0 40px}
 .eyebrow{font:500 12px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin:0 0 16px}
 .hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(40px,7vw,76px);line-height:1.05;margin:0 0 8px}
@@ -52,10 +52,64 @@ ul.dots{list-style:none;margin:0;padding:0}ul.dots li{position:relative;padding-
 footer{border-top:1px solid var(--line);padding:30px 0 50px;text-align:center;color:var(--muted);font-size:13px}
 footer .n{font-family:var(--serif);color:var(--gold);font-size:19px;display:block;margin-bottom:6px}
 .pbtn{display:inline-block;margin:0 0 10px;font:500 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#0B1F24;background:var(--gold);border:0;padding:12px 22px;cursor:pointer}
+
+.card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.card:hover,.tile-lift:hover{transform:translateY(-6px);box-shadow:0 14px 28px rgba(0,0,0,.35);border-color:var(--gold)}
+.exp .card{text-align:center}
+.exp .num{width:68px;height:68px;border-radius:50%;background:var(--gold);color:#0B1F24;font-family:var(--serif);font-weight:700;font-size:40px;line-height:1;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.vis{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:34px;align-items:center}
+.vis svg{width:100%;height:auto;display:block}.vis>div{min-width:0}
+.seg{cursor:pointer;transition:transform .2s ease,opacity .2s ease;transform-origin:50% 50%}
+.seg:hover,.seg.on{transform:scale(1.045)}.dim .seg:not(.on){opacity:.45}
+.dlabel{font-family:var(--serif);fill:var(--soft)}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.legend li{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid rgba(245,240,232,.14);border-radius:3px;background:rgba(255,255,255,.04);cursor:pointer;transition:transform .2s ease,border-color .2s ease}
+.legend li:hover,.legend li.on{transform:translateX(6px);border-color:var(--gold)}
+.legend i{width:14px;height:14px;border-radius:50%;flex:none}.legend b{font-weight:500}.legend span{margin-left:auto;color:var(--soft);font-weight:600}
+.readout{min-height:70px;margin:18px 0 0;padding:14px 18px;border-left:2px solid var(--gold);color:var(--cream);background:rgba(255,255,255,.04)}
+.readout b{font-family:var(--serif);font-size:22px;color:var(--soft);display:block;margin-bottom:2px}
+.pt{cursor:pointer;transition:r .15s ease}
+.show .card h3{font-size:21px}.show .card p{color:var(--cream)}.opp .card{border-color:rgba(201,168,76,.45);background:rgba(201,168,76,.07)}
+@media (max-width:820px){.vis{grid-template-columns:1fr}}
+@media print{.card:hover{transform:none;box-shadow:none}}
 @media (max-width:820px){.g3,.g4,.g5{grid-template-columns:1fr 1fr}.bar-row{grid-template-columns:1fr 48px}.bar-row .track{grid-column:1/-1;order:3}.scale-row{grid-template-columns:1fr}.ends{margin-left:0}}
 @media (max-width:560px){.g2,.g3,.g4,.g5{grid-template-columns:1fr}}
 @media print{@page{size:A4;margin:12mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#0D2E35!important;font-size:13px}.pbtn{display:none}.panel{padding:26px 0;break-inside:avoid}.card{break-inside:avoid}.hero{padding:30px 0 24px}.g4{grid-template-columns:1fr 1fr}.g5{grid-template-columns:1fr 1fr 1fr}}
 `;
+
+
+const SHOWS = require("./_shows.js");
+const PAL = ["#C9A84C", "#E4D199", "#2E8FA3", "#6FC1CF", "#8A6F2A", "#9DB7B9", "#4B6E75"];
+function donut(r) {
+  const tot = r.ranking.reduce((t, x) => t + x.pct, 0), R = 118, IR = 74, C = 150;
+  let ang = -Math.PI / 2;
+  const seg = r.ranking.map((x, i) => {
+    const a0 = ang, a1 = ang + (x.pct / tot) * Math.PI * 2; ang = a1;
+    const p = (rad, a) => (C + rad * Math.cos(a)).toFixed(2) + " " + (C + rad * Math.sin(a)).toFixed(2), big = a1 - a0 > Math.PI ? 1 : 0;
+    return '<path class="seg" data-i="' + i + '" fill="' + PAL[i] + '" stroke="#0D2E35" stroke-width="2" d="M' + p(R, a0) + " A" + R + " " + R + " 0 " + big + " 1 " + p(R, a1) + " L" + p(IR, a1) + " A" + IR + " " + IR + " 0 " + big + " 0 " + p(IR, a0) + ' Z"><title>' + esc(x.name) + " " + Math.round((x.pct / tot) * 100) + '%</title></path>';
+  }).join("");
+  const legend = r.ranking.map((x, i) => '<li data-i="' + i + '"><i style="background:' + PAL[i] + '"></i><b>' + esc(x.name) + "</b><span>" + Math.round((x.pct / tot) * 100) + "%</span></li>").join("");
+  const info = r.ranking.map((x) => ({ n: x.name, t: PROFILES[x.key].tag, s: Math.round((x.pct / tot) * 100) }));
+  return '<div class="vis"><div><svg id="dsvg" viewBox="0 0 300 300" role="img" aria-label="Archetype mix">' + seg + '<text id="dc1" class="dlabel" x="150" y="146" text-anchor="middle" font-size="26">' + esc(r.primary.name.replace("The ", "")) + '</text><text id="dc2" x="150" y="170" text-anchor="middle" font-size="13" fill="#B9C7C9">tap a slice</text></svg></div><div><ul class="legend" id="dleg">' + legend + '</ul><div class="readout" id="dread"><b>' + esc(r.primary.name) + "</b>" + esc(PROFILES[r.primary.key].tag) + '. Tap a slice or a name to explore.</div></div></div><script type="application/json" id="dinfo">' + JSON.stringify(info).replace(/</g, "\\u003c") + "</script>";
+}
+const TH = [["honesty", "Plain honesty"], ["reliability", "Reliability"], ["selftrust", "Self-trust"], ["trusting", "Extending trust"], ["trusted", "Being trusted"], ["eq", "Emotional awareness"]];
+function radar(r) {
+  const vals = TH.map(([k]) => { const it = r.trust.filter((t) => t.theme === k); const m = it.reduce((s, t) => s + (k === "honesty" ? 10 - t.v : t.v), 0) / it.length; return Math.round(m * 10) / 10; });
+  const C = 170, R = 120, pt = (i, v) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / 6, d = (v / 9) * R; return [C + d * Math.cos(a), C + d * Math.sin(a)]; };
+  const rings = [3, 6, 9].map((v) => '<polygon points="' + TH.map((_, i) => pt(i, v).map((n) => n.toFixed(1)).join(",")).join(" ") + '" fill="none" stroke="rgba(245,240,232,.18)"/>').join("");
+  const spokes = TH.map((_, i) => '<line x1="' + C + '" y1="' + C + '" x2="' + pt(i, 9)[0].toFixed(1) + '" y2="' + pt(i, 9)[1].toFixed(1) + '" stroke="rgba(245,240,232,.18)"/>').join("");
+  const shape = '<polygon points="' + vals.map((v, i) => pt(i, v).map((n) => n.toFixed(1)).join(",")).join(" ") + '" fill="rgba(201,168,76,.28)" stroke="#C9A84C" stroke-width="2.5"/>';
+  const dots = vals.map((v, i) => '<circle class="pt" data-i="' + i + '" cx="' + pt(i, v)[0].toFixed(1) + '" cy="' + pt(i, v)[1].toFixed(1) + '" r="7" fill="#C9A84C" stroke="#0D2E35" stroke-width="2"><title>' + TH[i][1] + " " + v + " of 9</title></circle>").join("");
+  const labels = TH.map((t, i) => { const [x, y] = pt(i, 11.2); return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="middle" font-size="12.5" fill="#E4D199" font-family="Montserrat,Arial,sans-serif">' + t[1] + "</text>"; }).join("");
+  const rows = TH.map((t, i) => '<li data-i="' + i + '"><i style="background:#C9A84C"></i><b>' + t[1] + "</b><span>" + vals[i] + " / 9</span></li>").join("");
+  return '<div class="vis"><div><svg viewBox="-50 0 440 340" role="img" aria-label="Trust and integrity profile">' + rings + spokes + shape + dots + labels + '</svg></div><div><ul class="legend" id="rleg">' + rows + '</ul><div class="readout" id="rread"><b>Your trust profile</b>Tap a point or a row to see how it reads. Plain honesty reflects how directly you speak when it is uncomfortable.</div></div></div><script type="application/json" id="rinfo">' + JSON.stringify(vals) + "</script>";
+}
+const SCRIPT = `<script>(function(){
+function hook(svgSel,legSel,readSel,pickSel,cb){var els=document.querySelectorAll(pickSel+",#"+legSel+" li");els.forEach(function(e){e.addEventListener("click",function(){go(+e.getAttribute("data-i"))});e.addEventListener("mouseenter",function(){go(+e.getAttribute("data-i"))})});
+function go(i){document.querySelectorAll(pickSel+",#"+legSel+" li").forEach(function(n){n.classList.toggle("on",+n.getAttribute("data-i")===i)});var d=document.querySelector(svgSel);if(d)d.classList.add("dim");cb(i)}}
+var di=document.getElementById("dinfo");if(di){var D=JSON.parse(di.textContent);hook("#dsvg","dleg","dread",".seg",function(i){document.getElementById("dc1").textContent=D[i].n.replace("The ","");document.getElementById("dc2").textContent=D[i].s+"% of your mix";document.getElementById("dread").innerHTML="<b>"+D[i].n+"</b>"+D[i].t+". "+D[i].s+"% of your profile."})}
+var ri=document.getElementById("rinfo");if(ri){var V=JSON.parse(ri.textContent);var N=["Plain honesty","Reliability","Self-trust","Extending trust","Being trusted","Emotional awareness"];var M=["How directly you speak when it is uncomfortable.","How consistently you meet the standard and the date you promised.","How much you rely on your own judgement when stakes are high.","How readily you extend trust before it has been earned.","How far the people around you would say you do what you say.","How well you notice and name your own state as it happens."];hook(null,"rleg","rread",".pt",function(i){document.getElementById("rread").innerHTML="<b>"+N[i]+": "+V[i]+" of 9</b>"+M[i]})}
+})();</script>`;
 
 function buildClientHtml(p, opts) {
   opts = opts || {};
@@ -81,13 +135,21 @@ function buildClientHtml(p, opts) {
 
     '<section class="hero"><p class="eyebrow">Your Archetype Diagnostic</p><h1>' + name + '</h1><p class="lead-name">' + esc(r.primary.name) + '</p><p class="tag">' + esc(first(P.summary)) + "</p></section>" +
 
-    '<section class="panel"><h2>Your seven archetypes</h2><p class="sub">Everyone uses all seven at different points in their career and life. These are the ones that lead for you right now.</p><div class="bars">' + bars + "</div></section>" +
+    '<section class="panel"><h2>Your seven archetypes</h2><p class="sub">Everyone uses all seven at different points in their career and life. These are the ones that lead for you right now. Percentages show relative strength within your own profile.</p><div class="bars">' + bars + "</div></section>" +
 
     '<section class="panel"><h2>At a glance</h2><p class="sub">The styles you lean on most, and the one you use least.</p><div class="grid g3">' + tile("Lead", r.primary, "lead") + tile("Second", r.secondary, "") + tile("Room to grow", r.lowest, "") + "</div></section>" +
 
     '<section class="panel"><h2>What you do well</h2><p class="sub">Strengths that show up consistently in how you work.</p><div class="grid g3">' + strengths + "</div></section>" +
 
     '<section class="panel"><h2>Where progress tends to stall</h2><p class="sub">Four patterns that shape how ' + esc(r.primary.name) + ' performs. We will go through these together.</p><div class="grid g2">' + stall + "</div></section>" +
+
+    '<section class="panel show"><h2>How this shows up</h2><p class="sub">Patterns that tend to appear, often for years, in leaders with your profile. Notice which ones you recognise.</p><div class="grid g3">' + SHOWS[pk].shows.map((x) => '<div class="card"><h3>' + esc(x[0]) + "</h3><p>" + esc(x[1]) + "</p></div>").join("") + '</div></section>' +
+
+    '<section class="panel opp"><h2>Where the opportunity sits</h2><p class="sub">Two shifts that tend to release the most capacity for a leader like you.</p><div class="grid g2">' + SHOWS[pk].opps.map((x) => '<div class="card"><h3>' + esc(x[0]) + "</h3><p>" + esc(x[1]) + "</p></div>").join("") + '</div></section>' +
+
+    '<section class="panel"><h2>Your archetype mix</h2><p class="sub">The share each archetype holds within your own profile. Tap a slice to explore.</p>' + donut(r) + '</section>' +
+
+    '<section class="panel"><h2>Your trust profile</h2><p class="sub">Six dimensions of trust and integrity, from one to nine. Tap a point to explore.</p>' + radar(r) + '</section>' +
 
     '<section class="panel"><h2>How you decide and handle change</h2><p class="sub">Two areas where your archetype shows most clearly.</p><div class="grid g2">' + two("How you decide", P.decide) + two("How you handle change", P.change) + "</div></section>" +
 
@@ -103,6 +165,6 @@ function buildClientHtml(p, opts) {
 
     '<section class="panel notes"><h2>For our conversation</h2>' + (goal ? '<p class="sub" style="margin-bottom:10px">What you most want to be different in six months:</p><p class="quote">' + esc(goal) + "</p>" : "") + '<div class="grid g3" style="margin-top:22px"><div class="card"><p class="k">What stood out?</p><p>&nbsp;</p></div><div class="card"><p class="k">What surprised you?</p><p>&nbsp;</p></div><div class="card"><p class="k">What will you try first?</p><p>&nbsp;</p></div></div></section>' +
 
-    '<footer><button class="pbtn" onclick="window.print()">Save as PDF</button><span class="n">Legacy Ascend Executive Coaching</span><span style="white-space:nowrap">Informed by behavioural science, neuroscience and CBT principles &nbsp;|&nbsp; Confidential</span><br>This report is a self-reflection tool for coaching conversations. It is not a clinical evaluation or a medical diagnosis.</footer></div></body></html>';
+    '<footer><button class="pbtn" onclick="window.print()">Save as PDF</button><span class="n">Legacy Ascend Executive Coaching</span><span>Informed by behavioural science, neuroscience and CBT principles <span style="white-space:nowrap">&nbsp;|&nbsp; Confidential</span></span><br>This report is a self-reflection tool for coaching conversations. It is not a clinical evaluation or a medical diagnosis.</footer></div>' + SCRIPT + '</body></html>';
 }
 module.exports = { buildClientHtml };
